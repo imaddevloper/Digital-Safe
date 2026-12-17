@@ -1,0 +1,68 @@
+VaultX - Remaining Tasks to Complete
+====================================
+
+Reference specification: d:\VaultX_Complete_Product_and_Engineering_Prompt.md
+UPDATE 2026-12-17 (static pass, no Android SDK/network available in that environment):
+  DONE: gradlew/gradlew.bat/gradle-wrapper.jar generated (properties untouched, Gradle 8.9);
+        datastore/biometric/work/ui-test/androidx-test added to libs.versions.toml + app/build.gradle.kts;
+        testInstrumentationRunner set; release signing via untracked keystore.properties or VAULTX_* env vars
+        (see keystore.properties.example); proguard keep rules for argon2kt JNI; .gitignore extended.
+  VERIFIED (JVM-only subset, shim org.json + stub KDF): 45 unit tests pass (VaultCrypto, BackupCodec,
+        AutoBackupKeyBundle, VaultService(+Extended), DomainTest, ContrastAndUrl, RetentionAndTrash).
+  STILL NEEDS YOUR MACHINE: items 2 (full Gradle build/lint, SessionAutoLockControllerTest and
+        StartupViewModelTest need coroutines-test), 3 (assembleRelease + size), 4 (devices), 5 (post-V1).
+  Original text follows.
+
+Current status: All V1 application logic, security core, UI screens, EN/AR string resources, ADRs (0001-0005), and unit/smoke test sources have been written. Gradle setup, compilation, and runtime verification remain.
+
+1. Gradle Setup and Dependencies
+--------------------------------
+- Generate the missing Gradle Wrapper files (`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`) for Gradle 8.9 while preserving the existing `gradle/wrapper/gradle-wrapper.properties`.
+- Confirm `local.properties` points to the local Android SDK (`C:\Users\ZELBO\AppData\Local\Android\Sdk`).
+- Update `gradle/libs.versions.toml` and `app/build.gradle.kts` to pin and include the dependencies used by Milestones 8-10:
+  * `androidx.datastore:datastore-preferences` (non-secret app preferences)
+  * `androidx.biometric:biometric` (BIOMETRIC_STRONG BiometricPrompt integration)
+  * `androidx.work:work-runtime-ktx` (WorkManager weekly backup scheduling)
+  * `androidx.compose.ui:ui-test-junit4` and `androidx.compose.ui:ui-test-manifest` (Compose UI / instrumentation tests)
+- Verify transitive dependencies and ensure zero network/analytics/ad SDKs are pulled in.
+
+2. Compilation, Lint, and Unit Test Verification
+------------------------------------------------
+- Run `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`.
+- Fix any compile errors or API signature mismatches discovered during first compilation (in particular, verify `Argon2Kt().hash(...)` in `app/src/main/java/com/vaultx/app/core/security/PasswordKdf.kt`, Compose Material 3 segmented button / icon imports, and `BuildConfig` references).
+- Confirm all unit tests pass:
+  * `VaultCryptoTest` (envelope encryption, tamper detection, KDF bounds, NFC normalization, nonce uniqueness, rewrap)
+  * `BackupCodecTest` & `AutoBackupKeyBundleTest` (VLTX v1 & v2 containers, tamper/truncation/crafted-KDF rejection)
+  * `VaultServiceTest` & `VaultServiceExtendedTest` (creation, unlock, password change, trash/restore/30-day purge, custom categories, secure notes, conflict merge, replace, sealed weekly backup, wipe)
+  * `DomainTest` (password policy, generator uniformity, security audit, v1 -> v2 schema migration)
+  * `ContrastAndUrlTest` (WCAG AA contrast ratios for Light & Dark palettes, UrlValidator scheme checks)
+  * `RetentionAndTrashTest` & `SessionAutoLockControllerTest` & `StartupViewModelTest`
+
+3. Release Hardening and ProGuard/R8 (Milestone 10)
+---------------------------------------------------
+- Update `app/proguard-rules.pro` with any required keep rules (e.g., `argon2kt` JNI classes/methods) so `isMinifyEnabled = true` and `isShrinkResources = true` work cleanly.
+- Build and verify `./gradlew :app:assembleRelease` (measure APK/AAB size).
+- Configure release signing safely outside source control via environment variables or untracked `keystore.properties` (never commit `.jks`/`.keystore` files).
+
+4. Device Matrix, Accessibility, and Security QA (Spec Chapters 18, 48, 51, 52)
+-----------------------------------------------------------------------------
+- Run instrumentation / Compose UI tests (`connectedDebugAndroidTest`, including `VaultXUiTest`) and expand instrumentation coverage for:
+  * Onboarding, local profile creation, Master Password creation, and interrupted-setup recovery
+  * Unlock cooldown, Master Password change, and Wipe local vault
+  * Biometric enrollment, strong vs. weak biometric rejection, and Keystore invalidation after enrollment change
+  * Arabic RTL and English LTR layouts, mixed-direction credential fields, and 100% / 130% / 200% system font scaling
+  * Compact phones, foldables, and tablets (600dp+ navigation rail) in Light and Dark themes
+  * TalkBack screen-reader labels and focus order (verifying revealed passwords are never announced)
+- Benchmark Argon2id parameters (`KdfParams.DEFAULT` in `KdfParams.kt`) on representative low-, mid-, and high-end Android devices and update calibrated defaults if needed.
+- Execute the manual/device security abuse-case checklist (Spec Chapter 52):
+  * Inspect `filesDir/vault/` while locked to confirm no plaintext secrets exist
+  * Inspect Logcat during setup, unlock, CRUD, and backup to confirm no secrets are logged
+  * Test SAF folder creation (`VaultX/Backups/{Automatic,Manual}`, `Backup_Index.vxi`, `README.txt`), provider fallback, retention (4/8/12), and recovery after revoking SAF folder permission
+  * Test WorkManager weekly backup trigger and "Run backup now"
+  * Verify `FLAG_SECURE` screenshot/Recents blocking and `ACTION_SCREEN_OFF` / auto-lock timeouts
+  * Test process death during vault creation and during backup write
+
+5. Optional Post-V1 Scope (Only After V1 Release Is Verified)
+-------------------------------------------------------------
+- Android Autofill Framework (`AutofillService`) integration (Spec Chapter 40, ADR 0005).
+- TOTP Authenticator (Spec Chapter 39, ADR 0005).
