@@ -52,7 +52,11 @@ fun RecentlyDeletedScreen(vm: VaultViewModel, onBack: () -> Unit) {
                 VaultSurfaceCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                            ServiceIdentityBadge(entry.serviceName.ifBlank { entry.title }, size = 42.dp)
+                            ServiceBadge(
+                                title = entry.title,
+                                serviceName = entry.serviceName,
+                                size = 42.dp,
+                            )
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(entry.title, style = MaterialTheme.typography.titleMedium)
                                 Text(stringResource(categoryLabelRes(entry.categoryId)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
