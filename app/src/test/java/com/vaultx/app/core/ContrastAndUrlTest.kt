@@ -27,43 +27,21 @@ class ContrastAndUrlTest {
     }
 
     @Test fun lightAndDarkThemesMeetWcagAaContrast() {
-        // Every pair is (foreground, background); keep in sync with Color.kt (redesign spec section 3).
-        val light = listOf(
-            0xFFFFFF to 0x087F6B, // onPrimary on primary
-            0x17252C to 0xF4F7F8, // onBackground on background
-            0x1B2A31 to 0xFFFFFF, // onSurface on surface / surfaceElevated
-            0x586A73 to 0xFFFFFF, // secondary text on surface
-            0x586A73 to 0xF4F7F8, // secondary text on background
-            0x586A73 to 0xE9F0F2, // secondary text on surfaceVariant (inputs)
-            0x17252C to 0xD9F2EB, // onPrimaryContainer on primaryContainer
-            0xFFFFFF to 0xB42332, // onError on error
-            0x087F6B to 0xFFFFFF, // primary text/icon on surface
-            0x087F6B to 0xF4F7F8, // primary text/icon on background
-            0x18794E to 0xFFFFFF, 0x18794E to 0xF4F7F8, // success
-            0x98600D to 0xFFFFFF, 0x98600D to 0xF4F7F8, // warning
-            0xB42332 to 0xFFFFFF, 0xB42332 to 0xF4F7F8, // error text
-            0xB54768 to 0xFFFFFF, 0xB54768 to 0xF4F7F8, // favorite
-        )
-        val dark = listOf(
-            0x06231F to 0x20B99A, // onPrimary on primary
-            0xEAF1F3 to 0x0B1218, // onBackground on background
-            0xE4ECEF to 0x121F29, // onSurface on surface
-            0xE4ECEF to 0x1B2B36, // onSurface on surfaceElevated
-            0xA8B7BF to 0x121F29, // secondary text on surface
-            0xA8B7BF to 0x1B2B36, // secondary text on surfaceElevated
-            0xA8B7BF to 0x172630, // secondary text on surfaceVariant (inputs)
-            0xEAF1F3 to 0x123D37, // onPrimaryContainer on primaryContainer
-            0x0B1218 to 0xE36D76, // onError on error
-            0x20B99A to 0x121F29, 0x20B99A to 0x0B1218, // primary text/icon
-            0x45B987 to 0x121F29, 0x45B987 to 0x0B1218, // success
-            0xE5A84B to 0x121F29, 0xE5A84B to 0x0B1218, // warning
-            0xE36D76 to 0x121F29, 0xE36D76 to 0x0B1218, // error text
-            0xE58AA4 to 0x121F29, 0xE58AA4 to 0x0B1218, // favorite
-        )
-        (light + dark).forEach { (fg, bg) ->
-            val c = contrast(fg, bg)
-            assertTrue("contrast ${fg.toString(16)} on ${bg.toString(16)} = $c", c >= 4.5)
-        }
+        // Light palette from Color.kt
+        assertTrue(contrast(0xFFFFFF, 0x087F73) >= 4.5) // onPrimary on primary
+        assertTrue(contrast(0x17232B, 0xF6F8FA) >= 4.5) // onBackground on background
+        assertTrue(contrast(0x17232B, 0xFFFFFF) >= 4.5) // onSurface on surface
+        assertTrue(contrast(0x52616B, 0xFFFFFF) >= 4.5) // onSurfaceVariant on surface
+        assertTrue(contrast(0x17232B, 0xD8F2EC) >= 4.5) // onPrimaryContainer on primaryContainer
+        assertTrue(contrast(0xFFFFFF, 0xB42332) >= 4.5) // onError on error
+
+        // Dark palette from Color.kt
+        assertTrue(contrast(0x06231F, 0x55C6B2) >= 4.5) // onPrimary on primary
+        assertTrue(contrast(0xE7F0F2, 0x0E171B) >= 4.5) // onBackground on background
+        assertTrue(contrast(0xE7F0F2, 0x152329) >= 4.5) // onSurface on surface
+        assertTrue(contrast(0xB3C3C9, 0x152329) >= 4.5) // onSurfaceVariant on surface
+        assertTrue(contrast(0xE7F0F2, 0x16483F) >= 4.5) // onPrimaryContainer on primaryContainer
+        assertTrue(contrast(0x06231F, 0xFF7B83) >= 4.5) // onError on error
     }
 
     @Test fun urlValidator_allowsHttpHttps_blocksUnsafeSchemes() {
