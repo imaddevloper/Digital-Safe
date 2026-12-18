@@ -26,36 +26,69 @@ class ContrastAndUrlTest {
         return (hi + 0.05) / (lo + 0.05)
     }
 
-    @Test fun lightAndDarkThemesMeetWcagAaContrast() {
-        // Light palette — normal text and important controls meet WCAG AA.
-        assertTrue(contrast(0xFFFFFF, 0x365FC4) >= 4.5) // onPrimary / primary
-        assertTrue(contrast(0x172238, 0xF4F6FC) >= 4.5) // onBackground / background
-        assertTrue(contrast(0x1C2940, 0xFFFFFF) >= 4.5) // onSurface / surface
-        assertTrue(contrast(0x53627A, 0xEAF0FA) >= 4.5) // onSurfaceVariant / surfaceContainer
-        assertTrue(contrast(0x142D65, 0xDCE5FF) >= 4.5) // onPrimaryContainer / primaryContainer
-        assertTrue(contrast(0xFFFFFF, 0x24738F) >= 4.5) // onSecondary / secondary
-        assertTrue(contrast(0x103B4C, 0xD4EFF8) >= 4.5) // onSecondaryContainer / secondaryContainer
-        assertTrue(contrast(0xFFFFFF, 0x7051B5) >= 4.5) // onTertiary / tertiary
-        assertTrue(contrast(0x2B174F, 0xEBDDFF) >= 4.5) // onTertiaryContainer / tertiaryContainer
-        assertTrue(contrast(0xFFFFFF, 0xB32635) >= 4.5) // onError / error
-        assertTrue(contrast(0x237A52, 0xFFFFFF) >= 4.5) // success / surface
-        assertTrue(contrast(0x8A5A0A, 0xFFFFFF) >= 4.5) // warning / surface
-        assertTrue(contrast(0x7B8BA5, 0xFFFFFF) >= 3.0) // outline / surface
+    private fun assertAa(fg: Int, bg: Int, label: String) =
+        assertTrue("$label contrast=${contrast(fg, bg)}", contrast(fg, bg) >= 4.5)
 
-        // Dark palette — verify the same semantic roles independently.
-        assertTrue(contrast(0x101A35, 0x8AA8FF) >= 4.5) // onPrimary / primary
-        assertTrue(contrast(0xE9EEF9, 0x0B1020) >= 4.5) // onBackground / background
-        assertTrue(contrast(0xE4EAF6, 0x111A2B) >= 4.5) // onSurface / surface
-        assertTrue(contrast(0xB2BED2, 0x172338) >= 4.5) // onSurfaceVariant / surfaceContainer
-        assertTrue(contrast(0xDCE5FF, 0x263B69) >= 4.5) // onPrimaryContainer / primaryContainer
-        assertTrue(contrast(0x08202D, 0x70C7E8) >= 4.5) // onSecondary / secondary
-        assertTrue(contrast(0xD2F1FF, 0x173D52) >= 4.5) // onSecondaryContainer / secondaryContainer
-        assertTrue(contrast(0x24163F, 0xC0A7F5) >= 4.5) // onTertiary / tertiary
-        assertTrue(contrast(0xEBDDFF, 0x3A2B59) >= 4.5) // onTertiaryContainer / tertiaryContainer
-        assertTrue(contrast(0x241016, 0xFF8A93) >= 4.5) // onError / error
-        assertTrue(contrast(0x65C99A, 0x111A2B) >= 4.5) // success / surface
-        assertTrue(contrast(0xF2C477, 0x111A2B) >= 4.5) // warning / surface
-        assertTrue(contrast(0x71839E, 0x111A2B) >= 3.0) // outline / surface
+    @Test fun lightAndDarkThemesMeetWcagAaContrast() {
+        // Light (CAVR palette, VaultPalette)
+        val l = listOf(
+            Triple(0x172238, 0xF4F6FC, "onBackground/background"),
+            Triple(0x1C2940, 0xFFFFFF, "onSurface/surface"),
+            Triple(0x1C2940, 0xEAF0FA, "onSurface/surfaceContainer"),
+            Triple(0x1C2940, 0xDFE7F4, "onSurface/surfaceHighest"),
+            Triple(0x53627A, 0xF4F6FC, "onSurfaceVariant/background"),
+            Triple(0x53627A, 0xFFFFFF, "onSurfaceVariant/surface"),
+            Triple(0x53627A, 0xEAF0FA, "onSurfaceVariant/surfaceContainer"),
+            Triple(0x53627A, 0xDFE7F4, "onSurfaceVariant/surfaceHighest"),
+            Triple(0xFFFFFF, 0x365FC4, "onPrimary/primary"),
+            Triple(0x365FC4, 0xF4F6FC, "primary/background"),
+            Triple(0x365FC4, 0xEAF0FA, "primary/surfaceContainer"),
+            Triple(0x142D65, 0xDCE5FF, "onPrimaryContainer/primaryContainer"),
+            Triple(0x365FC4, 0xDCE5FF, "primary/primaryContainer"),
+            Triple(0xFFFFFF, 0x216D88, "onSecondary/secondary"),
+            Triple(0x216D88, 0xFFFFFF, "secondary/surface"),
+            Triple(0x103B4C, 0xD4EFF8, "onSecondaryContainer/secondaryContainer"),
+            Triple(0x216D88, 0xD4EFF8, "secondary/secondaryContainer"),
+            Triple(0xFFFFFF, 0x7051B5, "onTertiary/tertiary"),
+            Triple(0x2B174F, 0xEBDDFF, "onTertiaryContainer/tertiaryContainer"),
+            Triple(0xFFFFFF, 0xB32635, "onError/error"),
+            Triple(0xB32635, 0xFFFFFF, "error/surface"),
+            Triple(0x237A52, 0xFFFFFF, "success/surface"),
+            Triple(0x237A52, 0xDDF3E7, "success/successContainer"),
+            Triple(0x8A5A0A, 0xFFFFFF, "warning/surface"),
+            Triple(0x8A5A0A, 0xFAEDD6, "warning/warningContainer"),
+        )
+        // Dark
+        val d = listOf(
+            Triple(0xE9EEF9, 0x0B1020, "onBackground/background"),
+            Triple(0xE4EAF6, 0x111A2B, "onSurface/surface"),
+            Triple(0xE4EAF6, 0x172338, "onSurface/surfaceContainer"),
+            Triple(0xE4EAF6, 0x1D2B43, "onSurface/surfaceElevated"),
+            Triple(0xE4EAF6, 0x263752, "onSurface/surfaceHighest"),
+            Triple(0xB2BED2, 0x0B1020, "onSurfaceVariant/background"),
+            Triple(0xB2BED2, 0x111A2B, "onSurfaceVariant/surface"),
+            Triple(0xB2BED2, 0x172338, "onSurfaceVariant/surfaceContainer"),
+            Triple(0xB2BED2, 0x1D2B43, "onSurfaceVariant/surfaceElevated"),
+            Triple(0xB2BED2, 0x263752, "onSurfaceVariant/surfaceHighest"),
+            Triple(0x101A35, 0x8AA8FF, "onPrimary/primary"),
+            Triple(0x8AA8FF, 0x0B1020, "primary/background"),
+            Triple(0x8AA8FF, 0x111A2B, "primary/surface"),
+            Triple(0xDCE5FF, 0x263B69, "onPrimaryContainer/primaryContainer"),
+            Triple(0x8AA8FF, 0x263B69, "primary/primaryContainer"),
+            Triple(0x08202D, 0x70C7E8, "onSecondary/secondary"),
+            Triple(0x70C7E8, 0x111A2B, "secondary/surface"),
+            Triple(0xD2F1FF, 0x173D52, "onSecondaryContainer/secondaryContainer"),
+            Triple(0x70C7E8, 0x173D52, "secondary/secondaryContainer"),
+            Triple(0x24163F, 0xC0A7F5, "onTertiary/tertiary"),
+            Triple(0xEBDDFF, 0x3A2B59, "onTertiaryContainer/tertiaryContainer"),
+            Triple(0x3B0A10, 0xFF8A93, "onError/error"),
+            Triple(0xFF8A93, 0x111A2B, "error/surface"),
+            Triple(0x65C99A, 0x111A2B, "success/surface"),
+            Triple(0xF2C477, 0x111A2B, "warning/surface"),
+        )
+        (l.map { "light " + it.third to it } + d.map { "dark " + it.third to it }).forEach { (name, t) ->
+            assertAa(t.first, t.second, name)
+        }
     }
 
     @Test fun urlValidator_allowsHttpHttps_blocksUnsafeSchemes() {

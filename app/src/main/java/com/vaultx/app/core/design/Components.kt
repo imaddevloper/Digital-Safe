@@ -16,6 +16,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -26,7 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -103,50 +106,6 @@ fun TranslucentIconWell(
     }
 }
 
-/**
- * Offline service identity badge. Uses a recognizable short mark and restrained brand color
- * for common services; unknown/custom services keep a neutral first-letter treatment.
- * No remote logos, trackers, or network image loading are used.
- */
-@Composable
-fun ServiceIdentityBadge(
-    serviceName: String,
-    modifier: Modifier = Modifier,
-    size: Dp = 48.dp,
-) {
-    val key = serviceName.trim().lowercase()
-    val identity = when {
-        "instagram" in key -> "IG" to Color(0xFFB64B83)
-        "facebook" in key -> "f" to Color(0xFF1877F2)
-        "google" in key || "gmail" in key -> "G" to Color(0xFF4285F4)
-        "tiktok" in key -> "♪" to Color(0xFF20232B)
-        key == "x" || "twitter" in key -> "X" to Color(0xFF20232B)
-        "snapchat" in key -> "SC" to Color(0xFFE2B900)
-        "youtube" in key -> "▶" to Color(0xFFE53935)
-        "whatsapp" in key -> "WA" to Color(0xFF159D68)
-        "telegram" in key -> "TG" to Color(0xFF229ED9)
-        "github" in key -> "GH" to Color(0xFF596273)
-        "linkedin" in key -> "in" to Color(0xFF0A66C2)
-        "microsoft" in key || "outlook" in key -> "MS" to Color(0xFF2876D2)
-        "amazon" in key -> "a" to Color(0xFFB7791F)
-        else -> (serviceName.trim().firstOrNull()?.uppercase()?.toString() ?: "?") to MaterialTheme.colorScheme.primary
-    }
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(RoundedCornerShape((size.value * 0.28f).dp))
-            .background(identity.second.copy(alpha = if (MaterialTheme.vaultx.isDark) 0.22f else 0.12f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = identity.first,
-            color = if (key.contains("snapchat")) Color(0xFF8A6B00) else identity.second,
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 1,
-        )
-    }
-}
-
 /** Standard Digital Safe card surface with clean hairline border and optional press-scale feedback. */
 @Composable
 fun VaultSurfaceCard(
@@ -173,7 +132,6 @@ fun VaultSurfaceCard(
                 Modifier.clip(shape).clickable(
                     interactionSource = interaction,
                     indication = ripple(),
-                    role = Role.Button,
                     onClick = onClick,
                 )
             } else {
@@ -187,7 +145,7 @@ fun VaultSurfaceCard(
         color = containerColor,
         border = BorderStroke(1.dp, borderColor),
         tonalElevation = 0.dp,
-        shadowElevation = if (MaterialTheme.vaultx.isDark) 0.dp else 1.dp,
+        shadowElevation = 0.dp,
     ) {
         Column(content = content)
     }
@@ -210,21 +168,32 @@ fun VaultPrimaryButton(
         animationSpec = tween(VaultMotion.DurationFast),
         label = "primaryBtnScale",
     )
+    val scheme = MaterialTheme.colorScheme
+    val active = enabled && !loading
+    val endColor = lerp(scheme.primary, if (MaterialTheme.vaultx.isDark) scheme.secondary else scheme.tertiary, 0.55f)
+    val brush = if (enabled) {
+        Brush.horizontalGradient(listOf(scheme.primary, endColor))
+    } else {
+        Brush.horizontalGradient(listOf(scheme.surfaceVariant, scheme.surfaceVariant))
+    }
     Button(
         onClick = onClick,
-        enabled = enabled && !loading,
+        enabled = active,
         interactionSource = interaction,
         shape = Radii.s,
         colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            containerColor = Color.Transparent,
+            contentColor = scheme.onPrimary,
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = if (loading) scheme.onPrimary else scheme.onSurfaceVariant.copy(alpha = 0.6f),
         ),
         contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.m),
         modifier = modifier
             .scale(scale)
-            .heightIn(min = Dimens.ButtonHeight),
+            .heightIn(min = Dimens.ButtonHeight)
+            .clip(Radii.s)
+            .background(brush)
+            .then(if (active) Modifier.shineSweep(periodMillis = 5200, highlight = Color.White.copy(alpha = 0.18f)) else Modifier),
     ) {
         if (loading) {
             CircularProgressIndicator(
@@ -259,7 +228,7 @@ fun VaultSecondaryButton(
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
         contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.m),
-        modifier = modifier.heightIn(min = Dimens.ButtonHeight + 2.dp),
+        modifier = modifier.heightIn(min = Dimens.ButtonHeight),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
@@ -297,7 +266,7 @@ fun VaultDestructiveButton(
     }
 }
 
-/** Refined segmented selector using the shared sapphire primary and semantic surface tokens. */
+/** Refined segmented selector with Digital Safe's branded teal active surface (never M3 purple). */
 @Composable
 fun <T> VaultSegmentedControl(
     items: List<T>,
@@ -331,7 +300,7 @@ fun <T> VaultSegmentedControl(
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = Dimens.MinTouchTarget)
+                        .heightIn(min = 42.dp)
                         .clip(Radii.xs)
                         .clickable(role = Role.Tab, onClick = { onSelect(item) }),
                     shape = Radii.xs,
@@ -367,8 +336,8 @@ fun VaultSectionHeader(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
         if (actionLabel != null && onAction != null) {
@@ -412,8 +381,8 @@ fun VaultSettingsItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = Dimens.MinTouchTarget + 12.dp)
-            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 60.dp)
+            .clickable(onClick = onClick)
             .padding(horizontal = Spacing.l, vertical = Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -490,6 +459,82 @@ fun VaultSettingsToggle(
             ),
         )
     }
+}
+
+/** Compact icon + label tile used for shortcut rows (Home quick actions, Settings shortcuts). */
+@Composable
+fun VaultShortcutTile(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color = MaterialTheme.colorScheme.primary,
+) {
+    VaultSurfaceCard(
+        modifier = modifier,
+        onClick = onClick,
+        shape = Radii.m,
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 92.dp)
+                .padding(horizontal = Spacing.xs, vertical = Spacing.m),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.CenterVertically),
+        ) {
+            TranslucentIconWell(icon = icon, tint = tint, size = 40.dp, iconSize = 20.dp)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/** Single-choice dialog with radio rows: replaces crowded chip rows with one tidy settings row + dialog. */
+@Composable
+fun <T> VaultChoiceDialog(
+    title: String,
+    items: List<T>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    onDismiss: () -> Unit,
+    label: @Composable (T) -> String,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.vaultx.surfaceElevated,
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+                items.forEach { item ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = Dimens.MinTouchTarget)
+                            .clip(Radii.s)
+                            .selectable(
+                                selected = item == selected,
+                                role = Role.RadioButton,
+                                onClick = { onSelect(item); onDismiss() },
+                            )
+                            .padding(horizontal = Spacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                    ) {
+                        RadioButton(selected = item == selected, onClick = null)
+                        Text(label(item), style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) } },
+    )
 }
 
 @Composable

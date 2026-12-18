@@ -69,6 +69,7 @@
     <string name="home_total">الحسابات المحفوظة: %1$d</string>
     <string name="home_favorites">المفضلة: %1$d</string>
     <string name="home_notes_count">الملاحظات الآمنة: %1$d</string>
+    <string name="home_health_title">سلامة الخزنة</string>
     <string name="home_security_clean">حالة الأمان: لا توجد مشكلات</string>
     <string name="home_security_issues">حالة الأمان: %1$d عناصر تحتاج إلى مراجعة</string>
     <string name="home_empty_title">خزنتك جاهزة.</string>
@@ -176,6 +177,8 @@
     <string name="settings_backup_section">النسخ الاحتياطي</string>
     <string name="settings_data_section">البيانات</string>
     <string name="theme_title">السمة</string>
+    <string name="dynamic_color_title">استخدام ألوان الخلفية</string>
+    <string name="dynamic_color_note">ألوان Material You المستمدة من خلفية الشاشة بدلاً من ألوان Digital Safe. معطّل افتراضياً.</string>
     <string name="theme_system">النظام</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
@@ -330,4 +333,13 @@
     <string name="categories_builtin_desc">تنظم الفئات الأساسية حساباتك وملاحظاتك تلقائيًا.</string>
     <string name="move_up">تحريك للأعلى</string>
     <string name="move_down">تحريك للأسفل</string>
+
+    <!-- Settings shortcuts & typing quick-fill -->
+    <string name="settings_shortcuts">اختصارات سريعة</string>
+    <string name="shortcut_lock">قفل</string>
+    <string name="shortcut_backup">نسخ احتياطي</string>
+    <string name="shortcut_password">كلمة المرور</string>
+    <string name="shortcut_trash">المحذوفات</string>
+    <string name="settings_danger_zone">منطقة الخطر</string>
+    <string name="typing_use_email">استخدم البريد</string>
 </resources>

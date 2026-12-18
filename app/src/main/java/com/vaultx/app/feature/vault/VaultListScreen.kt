@@ -215,6 +215,7 @@ fun VaultListScreen(
                         selected = category == id,
                         onClick = { category = if (category == id) null else id },
                         colors = chipColors,
+                        leadingIcon = { Icon(builtInCategoryIcon(id), contentDescription = null, modifier = Modifier.size(16.dp)) },
                         label = { Text(stringResource(categoryLabelRes(id))) },
                     )
                 }
@@ -223,6 +224,7 @@ fun VaultListScreen(
                         selected = category == cat.id,
                         onClick = { category = if (category == cat.id) null else cat.id },
                         colors = chipColors,
+                        leadingIcon = { Icon(categoryIconFor(cat.iconKey), contentDescription = null, modifier = Modifier.size(16.dp)) },
                         label = { Text(cat.name) },
                     )
                 }
@@ -342,9 +344,11 @@ fun EntryRow(entry: LoginEntry, customCategories: List<CustomCategory> = emptyLi
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
-            ServiceIdentityBadge(
-                serviceName = entry.serviceName.ifBlank { entry.title },
-                size = 46.dp,
+            ServiceBadge(
+                title = entry.title,
+                serviceName = entry.serviceName,
+                websiteUrl = entry.websiteUrl,
+                size = 44.dp,
             )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(

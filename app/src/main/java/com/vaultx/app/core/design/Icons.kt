@@ -337,4 +337,208 @@ object VaultIcons {
             strokePath("M12 5V19M6 13L12 19L18 13")
         }
     }
+
+    // --- Extended set: categories, settings, typing shortcuts ---
+    val Mail: ImageVector by lazy {
+        strokeIcon("Mail") {
+            strokePath("M5 5H19C20.1 5 21 5.9 21 7V17C21 18.1 20.1 19 19 19H5C3.9 19 3 18.1 3 17V7C3 5.9 3.9 5 5 5Z")
+            strokePath("M3.5 7.5L12 13L20.5 7.5")
+        }
+    }
+
+    val Link: ImageVector by lazy {
+        strokeIcon("Link") {
+            strokePath("M10 13A5 5 0 0 0 17.54 13.54L20.54 10.54A5 5 0 0 0 13.47 3.47L11.75 5.18")
+            strokePath("M14 11A5 5 0 0 0 6.46 10.46L3.46 13.46A5 5 0 0 0 10.53 20.53L12.24 18.82")
+        }
+    }
+
+    val Bell: ImageVector by lazy {
+        strokeIcon("Bell") {
+            strokePath("M6 9C6 5.69 8.69 3 12 3C15.31 3 18 5.69 18 9C18 15 20 16.5 20 16.5H4C4 16.5 6 15 6 9Z")
+            strokePath("M10 20C10.35 20.6 11.1 21 12 21C12.9 21 13.65 20.6 14 20")
+        }
+    }
+
+    val Help: ImageVector by lazy {
+        strokeIcon("Help") {
+            strokePath("M12 21C16.97 21 21 16.97 21 12C21 7.03 16.97 3 12 3C7.03 3 3 7.03 3 12C3 16.97 7.03 21 12 21Z")
+            strokePath("M9.5 9.5C9.5 8.12 10.62 7 12 7C13.38 7 14.5 8.12 14.5 9.5C14.5 11 12 11.5 12 13.5")
+            strokePath("M12 17H12.01")
+        }
+    }
+
+    val Star: ImageVector by lazy {
+        strokeIcon("Star") {
+            strokePath("M12 3.5L14.6 8.9L20.5 9.7L16.2 13.8L17.3 19.7L12 16.9L6.7 19.7L7.8 13.8L3.5 9.7L9.4 8.9L12 3.5Z")
+        }
+    }
+
+    val Wifi: ImageVector by lazy {
+        strokeIcon("Wifi") {
+            strokePath("M2.5 9C5 6.6 8.3 5.2 12 5.2C15.7 5.2 19 6.6 21.5 9")
+            strokePath("M5.5 12.5C7.2 11 9.5 10 12 10C14.5 10 16.8 11 18.5 12.5")
+            strokePath("M8.7 16C9.5 15.3 10.7 14.8 12 14.8C13.3 14.8 14.5 15.3 15.3 16")
+            strokePath("M12 19H12.01")
+        }
+    }
+
+    val Card: ImageVector by lazy {
+        strokeIcon("Card") {
+            strokePath("M4 6H20C21.1 6 22 6.9 22 8V16C22 17.1 21.1 18 20 18H4C2.9 18 2 17.1 2 16V8C2 6.9 2.9 6 4 6Z")
+            strokePath("M2 10.5H22")
+            strokePath("M6 15H9")
+        }
+    }
+
+    val Work: ImageVector by lazy {
+        strokeIcon("Work") {
+            strokePath("M5 8H19C20.1 8 21 8.9 21 10V18C21 19.1 20.1 20 19 20H5C3.9 20 3 19.1 3 18V10C3 8.9 3.9 8 5 8Z")
+            strokePath("M9 8V6C9 5.45 9.45 5 10 5H14C14.55 5 15 5.45 15 6V8")
+            strokePath("M3 13H21")
+        }
+    }
+
+    val School: ImageVector by lazy {
+        strokeIcon("School") {
+            strokePath("M12 4L2.5 9L12 14L21.5 9L12 4Z")
+            strokePath("M6 11.5V16C6 16 8.5 18.5 12 18.5C15.5 18.5 18 16 18 16V11.5")
+            strokePath("M21.5 9V14")
+        }
+    }
+
+    val Gamepad: ImageVector by lazy {
+        strokeIcon("Gamepad") {
+            strokePath("M7 8H17C19.76 8 22 10.24 22 13V15C22 16.1 21.1 17 20 17C19.2 17 18.5 16.5 18.2 15.8L17.5 14.2C17.2 13.5 16.5 13 15.7 13H8.3C7.5 13 6.8 13.5 6.5 14.2L5.8 15.8C5.5 16.5 4.8 17 4 17C2.9 17 2 16.1 2 15V13C2 10.24 4.24 8 7 8Z")
+            strokePath("M7 10.5V12.5M6 11.5H8")
+            strokePath("M16 11H16.01M18 12.5H18.01")
+        }
+    }
+
+    val Cart: ImageVector by lazy {
+        strokeIcon("Cart") {
+            strokePath("M3 4H5.5L7.6 14.5C7.7 15 8.1 15.3 8.6 15.3H17.5C18 15.3 18.4 15 18.5 14.5L20 8H6")
+            strokePath("M9 19.5H9.01M17 19.5H17.01")
+        }
+    }
+
+    val Clipboard: ImageVector by lazy {
+        strokeIcon("Clipboard") {
+            strokePath("M9 4H15C15.55 4 16 4.45 16 5V6H8V5C8 4.45 8.45 4 9 4Z")
+            strokePath("M8 5H6C4.9 5 4 5.9 4 7V19C4 20.1 4.9 21 6 21H18C19.1 21 20 20.1 20 19V7C20 5.9 19.1 5 18 5H16")
+        }
+    }
+
+    val Bolt: ImageVector by lazy {
+        strokeIcon("Bolt") {
+            strokePath("M13 3L5 13.5H11L10 21L19 10H13L13 3Z")
+        }
+    }
+
+    val Tune: ImageVector by lazy {
+        strokeIcon("Tune") {
+            strokePath("M4 7H14M18 7H20M4 17H6M10 17H20")
+            strokePath("M14 7A2 2 0 1 0 18 7A2 2 0 1 0 14 7Z")
+            strokePath("M6 17A2 2 0 1 0 10 17A2 2 0 1 0 6 17Z")
+        }
+    }
+
+    val Keyboard: ImageVector by lazy {
+        strokeIcon("Keyboard") {
+            strokePath("M4 7H20C21.1 7 22 7.9 22 9V17C22 18.1 21.1 19 20 19H4C2.9 19 2 18.1 2 17V9C2 7.9 2.9 7 4 7Z")
+            strokePath("M6 11H6.01M10 11H10.01M14 11H14.01M18 11H18.01M8 15H16")
+        }
+    }
+
+    val AtSign: ImageVector by lazy {
+        strokeIcon("AtSign") {
+            strokePath("M16 12A4 4 0 1 0 8 12A4 4 0 1 0 16 12Z")
+            strokePath("M16 8V13C16 14.66 17.34 16 19 16C20.66 16 21 14.5 21 12C21 7 17 3 12 3C7 3 3 7 3 12C3 17 7 21 12 21C14 21 15.7 20.4 17 19.5")
+        }
+    }
+
+    val Chat: ImageVector by lazy {
+        strokeIcon("Chat") {
+            strokePath("M20 4H4C2.9 4 2 4.9 2 6V20L6 16H20C21.1 16 22 15.1 22 14V6C22 4.9 21.1 4 20 4Z")
+        }
+    }
+
+    val Timer: ImageVector by lazy {
+        strokeIcon("Timer") {
+            strokePath("M12 21C16.42 21 20 17.42 20 13C20 8.58 16.42 5 12 5C7.58 5 4 8.58 4 13C4 17.42 7.58 21 12 21Z")
+            strokePath("M12 13L15 10M9.5 2.5H14.5")
+        }
+    }
+
+    val Cloud: ImageVector by lazy {
+        strokeIcon("Cloud") {
+            strokePath("M7 18H17.5C19.99 18 22 16.1 22 13.75C22 11.55 20.24 9.75 18 9.52C17.4 6.9 15.1 5 12.3 5C9.5 5 7.2 6.9 6.6 9.5C4.5 9.9 3 11.6 3 13.6C3 16 4.8 18 7 18Z")
+        }
+    }
+
+    // --- Brand marks used on service badges (drawn white on the brand color) ---
+    val BrandCamera: ImageVector by lazy {
+        strokeIcon("BrandCamera") {
+            strokePath("M7 3H17C19.2 3 21 4.8 21 7V17C21 19.2 19.2 21 17 21H7C4.8 21 3 19.2 3 17V7C3 4.8 4.8 3 7 3Z")
+            strokePath("M16 12A4 4 0 1 0 8 12A4 4 0 1 0 16 12Z")
+            strokePath("M17.5 6.5H17.51")
+        }
+    }
+
+    val BrandX: ImageVector by lazy {
+        strokeIcon("BrandX") {
+            strokePath("M5 4L19 20M19 4L5 20")
+        }
+    }
+
+    val BrandYouTube: ImageVector by lazy {
+        strokeIcon("BrandYouTube") {
+            fillPath("M10 8.2L16 12L10 15.8V8.2Z")
+        }
+    }
+
+    val BrandSend: ImageVector by lazy {
+        strokeIcon("BrandSend") {
+            strokePath("M21 3L10 14M21 3L14.5 21L10 14L3 9.5L21 3Z")
+        }
+    }
+
+    val BrandCode: ImageVector by lazy {
+        strokeIcon("BrandCode") {
+            strokePath("M8 7L3 12L8 17M16 7L21 12L16 17M13.5 5L10.5 19")
+        }
+    }
+
+    val BrandGrid: ImageVector by lazy {
+        strokeIcon("BrandGrid") {
+            fillPath("M3 3H11V11H3V3ZM13 3H21V11H13V3ZM3 13H11V21H3V13ZM13 13H21V21H13V13Z")
+        }
+    }
+
+}
+
+/** Maps the controlled category icon keys (see Categories.controlledIcons) to real vector icons. */
+fun categoryIconFor(key: String): ImageVector = when (key) {
+    "folder" -> VaultIcons.Folder
+    "lock" -> VaultIcons.Lock
+    "work" -> VaultIcons.Work
+    "star" -> VaultIcons.Star
+    "home" -> VaultIcons.Home
+    "card" -> VaultIcons.Card
+    "school" -> VaultIcons.School
+    "globe" -> VaultIcons.Language
+    else -> VaultIcons.Category
+}
+
+/** Icon for each built-in category id (ids are stable, independent of translated labels). */
+fun builtInCategoryIcon(id: String): ImageVector = when (id) {
+    "social" -> VaultIcons.Chat
+    "email" -> VaultIcons.Mail
+    "work" -> VaultIcons.Work
+    "finance" -> VaultIcons.Card
+    "shopping" -> VaultIcons.Cart
+    "gaming" -> VaultIcons.Gamepad
+    "education" -> VaultIcons.School
+    "wifi" -> VaultIcons.Wifi
+    else -> VaultIcons.Folder
 }

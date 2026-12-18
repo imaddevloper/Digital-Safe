@@ -69,6 +69,7 @@
     <string name="home_total">Saved logins: %1$d</string>
     <string name="home_favorites">Favorites: %1$d</string>
     <string name="home_notes_count">Secure notes: %1$d</string>
+    <string name="home_health_title">Vault health</string>
     <string name="home_security_clean">Security status: No issues detected</string>
     <string name="home_security_issues">Security status: %1$d items need attention</string>
     <string name="home_empty_title">Your vault is ready.</string>
@@ -176,6 +177,8 @@
     <string name="settings_backup_section">Backup</string>
     <string name="settings_data_section">Data</string>
     <string name="theme_title">Theme</string>
+    <string name="dynamic_color_title">Use wallpaper colors</string>
+    <string name="dynamic_color_note">Material You colors from your wallpaper instead of the Digital Safe palette. Off by default.</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
@@ -330,4 +333,13 @@
     <string name="categories_builtin_desc">Built-in categories organize your logins and notes automatically.</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
+
+    <!-- Settings shortcuts & typing quick-fill -->
+    <string name="settings_shortcuts">Shortcuts</string>
+    <string name="shortcut_lock">Lock</string>
+    <string name="shortcut_backup">Backup</string>
+    <string name="shortcut_password">Password</string>
+    <string name="shortcut_trash">Trash</string>
+    <string name="settings_danger_zone">Danger zone</string>
+    <string name="typing_use_email">Use email</string>
 </resources>

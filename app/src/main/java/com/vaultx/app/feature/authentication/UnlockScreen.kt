@@ -82,6 +82,7 @@ fun UnlockScreen(vm: UnlockViewModel) {
         Box(
             Modifier
                 .fillMaxSize()
+                .auroraBackdrop()
                 .safeDrawingPadding(),
             contentAlignment = Alignment.Center,
         ) {

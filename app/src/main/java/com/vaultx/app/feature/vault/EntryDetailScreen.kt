@@ -99,9 +99,11 @@ fun EntryDetailScreen(vm: VaultViewModel, entryId: String, onEdit: () -> Unit, o
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
-                ServiceIdentityBadge(
-                    serviceName = entry.serviceName.ifBlank { entry.title },
-                    size = 54.dp,
+                ServiceBadge(
+                    title = entry.title,
+                    serviceName = entry.serviceName,
+                    websiteUrl = entry.websiteUrl,
+                    size = 52.dp,
                 )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     Text(entry.title, style = MaterialTheme.typography.titleLarge)

@@ -56,7 +56,7 @@ fun CategoriesScreen(vm: VaultViewModel, onBack: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
                     ) {
-                        TranslucentIconWell(icon = VaultIcons.Category, size = 38.dp, iconSize = 18.dp)
+                        TranslucentIconWell(icon = categoryIconFor(cat.iconKey), size = 38.dp, iconSize = 18.dp)
                         Column(Modifier.weight(1f)) {
                             Text(cat.name, style = MaterialTheme.typography.titleMedium)
                             Text(
@@ -119,7 +119,7 @@ fun CategoriesScreen(vm: VaultViewModel, onBack: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(Spacing.m),
                 ) {
-                    TranslucentIconWell(icon = VaultIcons.Folder, size = 34.dp, iconSize = 17.dp)
+                    TranslucentIconWell(icon = builtInCategoryIcon(id), size = 34.dp, iconSize = 17.dp)
                     Text(stringResource(categoryLabelRes(id)), style = MaterialTheme.typography.bodyLarge)
                 }
             }
@@ -206,6 +206,7 @@ private fun CategoryEditDialog(
                             selected = iconKey == key,
                             onClick = { iconKey = key },
                             label = { Text(key) },
+                            leadingIcon = { Icon(categoryIconFor(key), contentDescription = null, modifier = Modifier.size(16.dp)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedLabelColor = MaterialTheme.colorScheme.primary,

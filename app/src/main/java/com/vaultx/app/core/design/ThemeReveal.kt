@@ -11,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -51,7 +50,6 @@ class ThemeTransitionController(
 
     private var rootWidth = 0f
     private var rootHeight = 0f
-    private var isTransitionRunning = false
 
     internal fun updateRootSize(width: Float, height: Float) {
         rootWidth = width
@@ -59,29 +57,27 @@ class ThemeTransitionController(
     }
 
     fun switchTheme(target: ThemeMode, tapOriginInRoot: Offset?) {
-        if (isTransitionRunning) return
         if (reducedMotion() || rootWidth <= 0f || rootHeight <= 0f) {
             onApplyTheme(target)
             return
         }
-
-        // Lock before launching so rapid taps cannot start competing snapshot/reveal jobs.
-        isTransitionRunning = true
+        // A reveal is already running: ignore the extra tap instead of re-theming under the snapshot.
+        if (snapshot != null) return
         scope.launch {
-            try {
-                val captured = runCatching { graphicsLayer.toImageBitmap() }.getOrNull()
-                if (captured == null) {
-                    onApplyTheme(target)
-                    return@launch
-                }
-                val center = tapOriginInRoot ?: Offset(rootWidth * 0.5f, rootHeight * 0.5f)
-                val dx = maxOf(center.x, rootWidth - center.x)
-                val dy = maxOf(center.y, rootHeight - center.y)
-                origin = center
-                maxRadius = hypot(dx, dy) + 16f
-                snapshot = captured
-                progress.snapTo(0f)
+            val captured = runCatching { graphicsLayer.toImageBitmap() }.getOrNull()
+            if (captured == null) {
                 onApplyTheme(target)
+                return@launch
+            }
+            val center = tapOriginInRoot ?: Offset(rootWidth * 0.5f, rootHeight * 0.5f)
+            val dx = maxOf(center.x, rootWidth - center.x)
+            val dy = maxOf(center.y, rootHeight - center.y)
+            origin = center
+            maxRadius = hypot(dx, dy) + 16f
+            snapshot = captured
+            progress.snapTo(0f)
+            onApplyTheme(target)
+            try {
                 progress.animateTo(
                     targetValue = 1f,
                     animationSpec = tween(
@@ -90,8 +86,8 @@ class ThemeTransitionController(
                     ),
                 )
             } finally {
+                // Always release the snapshot, even if the scope is cancelled mid-reveal.
                 snapshot = null
-                isTransitionRunning = false
             }
         }
     }
@@ -106,14 +102,12 @@ fun rememberThemeTransitionController(
     val scope = rememberCoroutineScope()
     val graphicsLayer = rememberGraphicsLayer()
     val reduced = LocalReducedMotion.current
-    val currentReducedMotion by rememberUpdatedState(reduced)
-    val currentOnApplyTheme by rememberUpdatedState(onApplyTheme)
     val controller = remember(scope, graphicsLayer) {
         ThemeTransitionController(
             scope = scope,
             graphicsLayer = graphicsLayer,
-            reducedMotion = { currentReducedMotion },
-            onApplyTheme = { mode -> currentOnApplyTheme(mode) },
+            reducedMotion = { reduced },
+            onApplyTheme = onApplyTheme,
         )
     }
     return graphicsLayer to controller

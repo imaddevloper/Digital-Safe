@@ -46,6 +46,8 @@ data class BackupHistoryItem(
  */
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** Opt-in Material You wallpaper colors (Android 12+). Off by default so the CAVR palette stays the brand. */
+    val dynamicColorEnabled: Boolean = false,
     val autoLockTimeout: AutoLockTimeout = AutoLockTimeout.IMMEDIATE,
     val lockOnScreenOff: Boolean = true,
     val flagSecureEnabled: Boolean = true,
@@ -70,6 +72,7 @@ class AppPreferencesRepository(private val context: Context) {
 
     private object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val AUTO_LOCK = stringPreferencesKey("auto_lock_timeout")
         val LOCK_SCREEN_OFF = booleanPreferencesKey("lock_on_screen_off")
         val FLAG_SECURE = booleanPreferencesKey("flag_secure")
@@ -95,6 +98,7 @@ class AppPreferencesRepository(private val context: Context) {
         .map { p ->
             AppSettings(
                 themeMode = p[Keys.THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
+                dynamicColorEnabled = p[Keys.DYNAMIC_COLOR] ?: false,
                 autoLockTimeout = p[Keys.AUTO_LOCK]?.let { runCatching { AutoLockTimeout.valueOf(it) }.getOrNull() } ?: AutoLockTimeout.IMMEDIATE,
                 lockOnScreenOff = p[Keys.LOCK_SCREEN_OFF] ?: true,
                 flagSecureEnabled = p[Keys.FLAG_SECURE] ?: true,
@@ -118,6 +122,10 @@ class AppPreferencesRepository(private val context: Context) {
 
     suspend fun setThemeMode(mode: ThemeMode) {
         context.vaultXDataStore.edit { it[Keys.THEME_MODE] = mode.name }
+    }
+
+    suspend fun setDynamicColorEnabled(enabled: Boolean) {
+        context.vaultXDataStore.edit { it[Keys.DYNAMIC_COLOR] = enabled }
     }
 
     suspend fun setAutoLockTimeout(timeout: AutoLockTimeout) {

@@ -38,17 +38,17 @@ fun VaultXApp(startupVm: StartupViewModel) {
     val vault by app.vaultService.state.collectAsStateWithLifecycle()
     val reduced = LocalReducedMotion.current
 
-    var splashRevealed by remember(startupVm) { mutableStateOf(startupVm.hasCompletedBrandedSplash()) }
-    LaunchedEffect(startup, reduced) {
-        // The system splash is held while startup work runs. Continue seamlessly in the
-        // in-app branded surface only for the remainder of the five-second total target.
-        if (startup !is StartupState.Loading) {
-            val remaining = startupVm.remainingBrandedSplashMillis()
-            if (remaining > 0L) delay(remaining)
-            splashRevealed = true
-            startupVm.markBrandedSplashCompleted()
+    // Minimum branded presentation lives in the ViewModel so it is not replayed on recomposition or
+    // configuration change. With reduced motion the branded hold is shortened (accessibility).
+    val presentationDone by startupVm.presentationComplete.collectAsStateWithLifecycle()
+    var reducedHoldDone by remember { mutableStateOf(false) }
+    LaunchedEffect(reduced) {
+        if (reduced) {
+            delay(800)
+            reducedHoldDone = true
         }
     }
+    val splashRevealed = presentationDone || (reduced && reducedHoldDone)
 
     LaunchedEffect(vault) {
         if (vault is VaultState.Unlocked) startupVm.markVaultCreated()

@@ -9,7 +9,7 @@ import java.util.Locale
 
 /**
  * Per-app language manager using AppCompat per-app locales (persists across launches on API 24+).
- * Also exposes an observable [languageTag] flow so Compose layout direction updates immediately
+ * Also exposes an observable [languageTag] flow so language pickers update immediately
  * even when `locale|layoutDirection` are handled via `configChanges` without activity recreation.
  */
 object LanguageManager {

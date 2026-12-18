@@ -2,7 +2,9 @@ package com.vaultx.app.feature.vault
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -21,6 +23,8 @@ import com.vaultx.app.core.security.PasswordStrength
 import com.vaultx.app.domain.model.Categories
 import com.vaultx.app.domain.model.LoginEntry
 import com.vaultx.app.domain.model.ServicePresets
+import com.vaultx.app.domain.usecase.ServiceBrandMatcher
+import com.vaultx.app.domain.usecase.TypingShortcuts
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -134,8 +138,14 @@ fun EntryEditorScreen(vm: VaultViewModel, entryId: String?, onDone: () -> Unit, 
                                 iconKey = preset.iconKey
                                 showTitleError = false
                             },
-                            icon = { ServiceIdentityBadge(serviceName = preset.title, size = 24.dp) },
                             label = { Text(preset.title) },
+                            icon = {
+                                BrandOrInitialBadge(
+                                    brand = ServiceBrandMatcher.match(preset.title, preset.defaultUrl),
+                                    fallbackText = preset.title,
+                                    size = 22.dp,
+                                )
+                            },
                             colors = SuggestionChipDefaults.suggestionChipColors(
                                 containerColor = MaterialTheme.colorScheme.surface,
                                 labelColor = MaterialTheme.colorScheme.onSurface,
@@ -162,15 +172,37 @@ fun EntryEditorScreen(vm: VaultViewModel, entryId: String?, onDone: () -> Unit, 
                     value = username,
                     onValueChange = { username = it },
                     label = stringResource(R.string.username),
+                    leadingIcon = VaultIcons.Person,
                     enabled = !saving,
                 )
+                AnimatedVisibility(visible = username.isBlank() && email.isNotBlank()) {
+                    QuickFillRow {
+                        QuickFillChip(
+                            label = stringResource(R.string.typing_use_email),
+                            icon = VaultIcons.AtSign,
+                            onClick = { username = email.trim() },
+                        )
+                    }
+                }
                 ValueField(
                     value = email,
                     onValueChange = { email = it },
                     label = stringResource(R.string.email),
                     keyboardType = KeyboardType.Email,
+                    leadingIcon = VaultIcons.Mail,
                     enabled = !saving,
                 )
+                val domainChips = remember(email) { TypingShortcuts.emailSuggestions(email) }
+                AnimatedVisibility(visible = domainChips.isNotEmpty() && !saving) {
+                    QuickFillRow {
+                        domainChips.forEach { domain ->
+                            QuickFillChip(
+                                label = "@$domain",
+                                onClick = { email = TypingShortcuts.applyEmailDomain(email, domain) },
+                            )
+                        }
+                    }
+                }
                 SecretField(
                     value = password,
                     onValueChange = { password = it },
@@ -200,6 +232,7 @@ fun EntryEditorScreen(vm: VaultViewModel, entryId: String?, onDone: () -> Unit, 
                             selected = category == id,
                             onClick = { category = id },
                             label = { Text(stringResource(categoryLabelRes(id))) },
+                            leadingIcon = { Icon(builtInCategoryIcon(id), contentDescription = null, modifier = Modifier.size(16.dp)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedLabelColor = MaterialTheme.colorScheme.primary,
@@ -211,6 +244,7 @@ fun EntryEditorScreen(vm: VaultViewModel, entryId: String?, onDone: () -> Unit, 
                             selected = category == cat.id,
                             onClick = { category = cat.id },
                             label = { Text(cat.name) },
+                            leadingIcon = { Icon(categoryIconFor(cat.iconKey), contentDescription = null, modifier = Modifier.size(16.dp)) },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                 selectedLabelColor = MaterialTheme.colorScheme.primary,
@@ -223,8 +257,18 @@ fun EntryEditorScreen(vm: VaultViewModel, entryId: String?, onDone: () -> Unit, 
                     onValueChange = { website = it },
                     label = stringResource(R.string.website),
                     keyboardType = KeyboardType.Uri,
+                    leadingIcon = VaultIcons.Link,
                     enabled = !saving,
                 )
+                if (!saving) {
+                    QuickFillRow {
+                        QuickFillChip(label = "https://", onClick = { website = TypingShortcuts.withHttps(website) })
+                        QuickFillChip(label = "www.", onClick = { website = TypingShortcuts.withWww(website) })
+                        QuickFillChip(label = ".com", onClick = { website = TypingShortcuts.withSuffix(website, ".com") })
+                        QuickFillChip(label = ".net", onClick = { website = TypingShortcuts.withSuffix(website, ".net") })
+                        QuickFillChip(label = ".org", onClick = { website = TypingShortcuts.withSuffix(website, ".org") })
+                    }
+                }
                 ValueField(
                     value = tagsInput,
                     onValueChange = { tagsInput = it },
@@ -321,4 +365,33 @@ fun EntryEditorScreen(vm: VaultViewModel, entryId: String?, onDone: () -> Unit, 
             },
         )
     }
+}
+
+/** Horizontally scrolling row of typing-shortcut chips under a field. */
+@Composable
+private fun QuickFillRow(content: @Composable RowScope.() -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
+}
+
+@Composable
+private fun QuickFillChip(label: String, onClick: () -> Unit, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
+    AssistChip(
+        onClick = onClick,
+        label = { Text(label, style = MaterialTheme.typography.labelLarge) },
+        leadingIcon = icon?.let { { Icon(it, contentDescription = null, modifier = Modifier.size(16.dp)) } },
+        shape = Radii.full,
+        colors = AssistChipDefaults.assistChipColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            labelColor = MaterialTheme.colorScheme.onSurface,
+            leadingIconContentColor = MaterialTheme.colorScheme.primary,
+        ),
+        border = null,
+    )
 }

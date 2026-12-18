@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -23,8 +24,8 @@ class StartupViewModelTest {
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun vm(repo: VaultSetupRepository, timeout: Long = 1_000) =
-        StartupViewModel(repo, io = dispatcher, timeoutMillis = timeout)
+    private fun vm(repo: VaultSetupRepository, timeout: Long = 1_000, minPresentation: Long = 0) =
+        StartupViewModel(repo, io = dispatcher, timeoutMillis = timeout, minPresentationMillis = minPresentation)
 
     @Test fun noVault_routesToWelcome() = runTest(dispatcher) {
         val vm = vm(object : VaultSetupRepository { override fun readStatus() = SetupStatus.NONE })
@@ -55,22 +56,12 @@ class StartupViewModelTest {
         vm.load(); advanceUntilIdle()
         assertEquals(StartupState.NoVault, vm.state.value)
     }
-    @Test fun brandedSplashUsesOnlyTheRemainingMinimumDuration() = runTest(dispatcher) {
-        var now = 1_000L
-        val vm = StartupViewModel(
-            repository = object : VaultSetupRepository { override fun readStatus() = SetupStatus.NONE },
-            io = dispatcher,
-            elapsedRealtime = { now },
-        )
-        advanceUntilIdle()
-        assertEquals(5_000L, vm.remainingBrandedSplashMillis())
-        now += 1_750L
-        assertEquals(3_250L, vm.remainingBrandedSplashMillis())
-        now += 4_000L
-        assertEquals(0L, vm.remainingBrandedSplashMillis())
-        assertEquals(false, vm.hasCompletedBrandedSplash())
-        vm.markBrandedSplashCompleted()
-        assertEquals(true, vm.hasCompletedBrandedSplash())
-    }
 
+    @Test fun presentation_staysIncompleteUntilMinimumElapsed_thenCompletes() = runTest(dispatcher) {
+        val vm = vm(object : VaultSetupRepository { override fun readStatus() = SetupStatus.NONE }, minPresentation = 4_500)
+        advanceTimeBy(4_000)
+        assertEquals(false, vm.presentationComplete.value)
+        advanceTimeBy(600)
+        assertEquals(true, vm.presentationComplete.value)
+    }
 }

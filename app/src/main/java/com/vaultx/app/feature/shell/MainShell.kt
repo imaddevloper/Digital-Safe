@@ -7,6 +7,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Spring
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -164,9 +168,15 @@ fun MainShell(onVaultWiped: () -> Unit = {}) {
                                     onClick = { go(item) },
                                     colors = navItemColors,
                                     icon = {
+                                        val iconScale by animateFloatAsState(
+                                            targetValue = if (isSel) 1.16f else 1f,
+                                            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+                                            label = "navIconScale",
+                                        )
                                         Icon(
                                             if (isSel) item.selectedIcon else item.icon,
                                             contentDescription = null,
+                                            modifier = Modifier.scale(iconScale),
                                         )
                                     },
                                     label = {
@@ -243,6 +253,7 @@ fun MainShell(onVaultWiped: () -> Unit = {}) {
                         onOpenAbout = { nav.navigate("about") },
                         onLockNow = vm::lock,
                         onVaultWiped = onVaultWiped,
+                        profileName = profile?.let { "${it.firstName} ${it.surname}".trim() },
                     )
                 }
                 composable("backup") {

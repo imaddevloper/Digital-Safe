@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,29 +20,33 @@ class StartupViewModel(
     private val repository: VaultSetupRepository,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val timeoutMillis: Long = 3_000,
-    private val elapsedRealtime: () -> Long = { System.nanoTime() / 1_000_000L },
+    /** Minimum time the branded startup stays visible (OS splash + in-app splash), ~5s total. */
+    private val minPresentationMillis: Long = DEFAULT_MIN_PRESENTATION_MILLIS,
 ) : ViewModel() {
-
-    private val startupStartedAtMillis = elapsedRealtime()
-    @Volatile private var brandedSplashCompleted = false
-
-    /** Remaining part of the requested branded startup presentation, including system splash time. */
-    fun remainingBrandedSplashMillis(minimumDurationMillis: Long = 5_000L): Long =
-        (minimumDurationMillis - (elapsedRealtime() - startupStartedAtMillis)).coerceAtLeast(0L)
-
-    /** Retained by the activity ViewModel so configuration recreation does not replay the splash. */
-    fun hasCompletedBrandedSplash(): Boolean = brandedSplashCompleted
-
-    fun markBrandedSplashCompleted() {
-        brandedSplashCompleted = true
-    }
 
     private val _state = MutableStateFlow<StartupState>(StartupState.Loading)
     val state: StateFlow<StartupState> = _state
 
+    private val _presentationComplete = MutableStateFlow(minPresentationMillis <= 0)
+
+    /**
+     * Flips to true once [minPresentationMillis] has elapsed since this ViewModel was created. Because a
+     * ViewModel survives configuration changes, rotation/theme/language changes never replay the splash;
+     * only a fresh process start does. Auth routing is never delayed beyond this fixed bound.
+     */
+    val presentationComplete: StateFlow<Boolean> = _presentationComplete
+
     private var job: Job? = null
 
-    init { load() }
+    init {
+        if (minPresentationMillis > 0) {
+            viewModelScope.launch {
+                delay(minPresentationMillis)
+                _presentationComplete.value = true
+            }
+        }
+        load()
+    }
 
     /** Called once a vault has been created in this process so a later lock shows Unlock, not Welcome. */
     fun markVaultCreated() {
@@ -67,5 +72,9 @@ class StartupViewModel(
                 StartupState.Error(StartupErrorKind.STORAGE)
             }
         }
+    }
+
+    companion object {
+        const val DEFAULT_MIN_PRESENTATION_MILLIS = 4_500L
     }
 }

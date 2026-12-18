@@ -2,100 +2,57 @@ package com.vaultx.app.core.design
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.sp
+import com.vaultx.app.R
 
 /**
  * Digital Safe typography scale.
- * Uses platform FontFamily.SansSerif (Roboto for Latin + Noto Sans Arabic for Arabic)
- * with generous line-heights so Arabic ascenders/descenders never clip at 200% font scale,
- * and tabular numerals (`tnum`) for counts, lengths, and metrics.
+ *
+ * Latin: Inter (bundled, SIL OFL 1.1, see docs/licenses). Arabic glyphs are not in Inter, so Compose falls
+ * back per-glyph to the platform Arabic font (Noto Sans Arabic) until a dedicated Arabic family is bundled
+ * (planned: IBM Plex Sans Arabic, see docs/FONTS.md). Line heights are generous so Arabic ascenders and
+ * descenders never clip, including at 200% font scale. Numerals use tabular figures where aligned.
+ *
+ * Text direction follows each paragraph's content ([TextDirection.Content]) while the screen layout
+ * direction stays fixed (see [AppLayoutDirection]). Technical fields (URLs, emails, passwords) force
+ * LTR explicitly at their call sites.
  */
-private val Sans = FontFamily.SansSerif
+val InterFamily = FontFamily(
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold),
+)
+private val Sans = InterFamily
 val MonoFont = FontFamily.Monospace
 
+private fun style(weight: FontWeight, size: Int, line: Int, tracking: Double = 0.0) = TextStyle(
+    fontFamily = Sans,
+    fontWeight = weight,
+    fontSize = size.sp,
+    lineHeight = line.sp,
+    letterSpacing = tracking.sp,
+    textDirection = TextDirection.Content,
+)
+
 internal val VaultXTypography = Typography(
-    displaySmall = TextStyle(
-        fontFamily = Sans,
-        fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 42.sp,
-        letterSpacing = (-0.3).sp,
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = Sans,
-        fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 38.sp,
-        letterSpacing = (-0.2).sp,
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = Sans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 24.sp,
-        lineHeight = 34.sp,
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = Sans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 21.sp,
-        lineHeight = 30.sp,
-    ),
-    titleLarge = TextStyle(
-        fontFamily = Sans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 18.sp,
-        lineHeight = 26.sp,
-    ),
-    titleMedium = TextStyle(
-        fontFamily = Sans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-    ),
-    titleSmall = TextStyle(
-        fontFamily = Sans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = Sans,
-        fontWeight = FontWeight.Normal,
-        fontSize = 15.sp,
-        lineHeight = 24.sp,
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = Sans,
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 22.sp,
-    ),
-    bodySmall = TextStyle(
-        fontFamily = Sans,
-        fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 18.sp,
-    ),
-    labelLarge = TextStyle(
-        fontFamily = Sans,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-    ),
-    labelMedium = TextStyle(
-        fontFamily = Sans,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 18.sp,
-    ),
-    labelSmall = TextStyle(
-        fontFamily = Sans,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-    ),
+    displaySmall = style(FontWeight.Bold, 32, 42, -0.3),
+    headlineLarge = style(FontWeight.Bold, 28, 38, -0.2),
+    headlineMedium = style(FontWeight.SemiBold, 24, 34),
+    headlineSmall = style(FontWeight.SemiBold, 21, 30),
+    titleLarge = style(FontWeight.SemiBold, 18, 26),
+    titleMedium = style(FontWeight.SemiBold, 16, 24),
+    titleSmall = style(FontWeight.SemiBold, 14, 20),
+    bodyLarge = style(FontWeight.Normal, 15, 24),
+    bodyMedium = style(FontWeight.Normal, 14, 22),
+    bodySmall = style(FontWeight.Normal, 12, 18),
+    labelLarge = style(FontWeight.SemiBold, 14, 20),
+    labelMedium = style(FontWeight.Medium, 12, 18),
+    labelSmall = style(FontWeight.Medium, 11, 16),
 )
 
 fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")

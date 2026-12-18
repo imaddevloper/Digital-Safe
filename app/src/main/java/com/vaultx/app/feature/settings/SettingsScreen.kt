@@ -9,8 +9,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -25,10 +23,12 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vaultx.app.BuildConfig
 import com.vaultx.app.R
 import com.vaultx.app.app.VaultXApplication
 import com.vaultx.app.core.design.*
@@ -48,6 +48,7 @@ fun SettingsScreen(
     onOpenAbout: () -> Unit,
     onLockNow: () -> Unit,
     onVaultWiped: () -> Unit,
+    profileName: String? = null,
 ) {
     val context = LocalContext.current
     val app = context.applicationContext as VaultXApplication
@@ -62,12 +63,8 @@ fun SettingsScreen(
     var wipeError by remember { mutableStateOf(false) }
     var wiping by remember { mutableStateOf(false) }
 
-    val chipColors = FilterChipDefaults.filterChipColors(
-        containerColor = MaterialTheme.colorScheme.surface,
-        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-        selectedLabelColor = MaterialTheme.colorScheme.primary,
-    )
+    var showAutoLockDialog by remember { mutableStateOf(false) }
+    var showClipboardDialog by remember { mutableStateOf(false) }
 
     Column(
         Modifier
@@ -77,6 +74,83 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(Spacing.xl),
     ) {
         Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineSmall)
+
+        // 0. Identity hero + quick shortcuts
+        VaultSurfaceCard(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.padding(Spacing.l),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            ) {
+                BrandLogoBadge(size = 52.dp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = profileName?.takeIf { it.isNotBlank() } ?: stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = stringResource(R.string.home_vault_status_ready),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Surface(shape = Radii.full, color = MaterialTheme.colorScheme.primaryContainer) {
+                    Row(
+                        Modifier.padding(horizontal = Spacing.m, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                    ) {
+                        Icon(VaultIcons.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
+                        Text(
+                            stringResource(R.string.home_vault_offline_badge),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Text(
+                text = stringResource(R.string.settings_shortcuts),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Spacing.xs),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                VaultShortcutTile(
+                    icon = VaultIcons.Lock,
+                    label = stringResource(R.string.shortcut_lock),
+                    tint = MaterialTheme.colorScheme.primary,
+                    onClick = onLockNow,
+                    modifier = Modifier.weight(1f),
+                )
+                VaultShortcutTile(
+                    icon = VaultIcons.Backup,
+                    label = stringResource(R.string.shortcut_backup),
+                    tint = MaterialTheme.colorScheme.tertiary,
+                    onClick = onOpenBackup,
+                    modifier = Modifier.weight(1f),
+                )
+                VaultShortcutTile(
+                    icon = VaultIcons.Key,
+                    label = stringResource(R.string.shortcut_password),
+                    tint = MaterialTheme.colorScheme.secondary,
+                    onClick = onOpenChangePassword,
+                    modifier = Modifier.weight(1f),
+                )
+                VaultShortcutTile(
+                    icon = VaultIcons.Trash,
+                    label = stringResource(R.string.shortcut_trash),
+                    tint = MaterialTheme.vaultx.warning,
+                    onClick = onOpenTrash,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
 
         // 1. Appearance (with circular reveal theme selector + live language switcher)
         VaultSettingsGroup(title = stringResource(R.string.settings_appearance)) {
@@ -92,6 +166,16 @@ fun SettingsScreen(
                         }
                     },
                 )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    VaultHairlineDivider()
+                    VaultSettingsToggle(
+                        title = stringResource(R.string.dynamic_color_title),
+                        subtitle = stringResource(R.string.dynamic_color_note),
+                        icon = VaultIcons.Palette,
+                        checked = settings.dynamicColorEnabled,
+                        onCheckedChange = { scope.launch { app.preferences.setDynamicColorEnabled(it) } },
+                    )
+                }
                 VaultHairlineDivider()
                 LanguageSwitcher()
             }
@@ -177,19 +261,15 @@ fun SettingsScreen(
 
             VaultHairlineDivider()
 
-            Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                Text(stringResource(R.string.auto_lock_title), style = MaterialTheme.typography.labelLarge)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    items(AutoLockTimeout.entries) { timeout ->
-                        FilterChip(
-                            selected = settings.autoLockTimeout == timeout,
-                            onClick = { scope.launch { app.preferences.setAutoLockTimeout(timeout) } },
-                            colors = chipColors,
-                            label = { Text(stringResource(autoLockLabelRes(timeout))) },
-                        )
-                    }
-                }
-            }
+            VaultSettingsItem(
+                title = stringResource(R.string.auto_lock_title),
+                icon = VaultIcons.Timer,
+                tint = MaterialTheme.colorScheme.secondary,
+                onClick = { showAutoLockDialog = true },
+                trailing = {
+                    SettingsValueTrailing(stringResource(autoLockLabelRes(settings.autoLockTimeout)))
+                },
+            )
 
             VaultHairlineDivider()
             VaultSettingsToggle(
@@ -209,29 +289,24 @@ fun SettingsScreen(
             )
 
             VaultHairlineDivider()
-            Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                Text(stringResource(R.string.clipboard_clear_title), style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    listOf(15, 30, 60, 0).forEach { sec ->
-                        FilterChip(
-                            selected = settings.clipboardClearSeconds == sec,
-                            onClick = { scope.launch { app.preferences.setClipboardClearSeconds(sec) } },
-                            colors = chipColors,
-                            label = {
-                                Text(
-                                    if (sec == 0) stringResource(R.string.clipboard_off)
-                                    else stringResource(R.string.clipboard_seconds, sec),
-                                )
-                            },
-                        )
-                    }
-                }
-            }
+            VaultSettingsItem(
+                title = stringResource(R.string.clipboard_clear_title),
+                icon = VaultIcons.Clipboard,
+                tint = MaterialTheme.colorScheme.tertiary,
+                onClick = { showClipboardDialog = true },
+                trailing = {
+                    SettingsValueTrailing(
+                        if (settings.clipboardClearSeconds == 0) stringResource(R.string.clipboard_off)
+                        else stringResource(R.string.clipboard_seconds, settings.clipboardClearSeconds),
+                    )
+                },
+            )
 
             VaultHairlineDivider()
             VaultSettingsItem(
                 title = stringResource(R.string.change_master_password),
                 icon = VaultIcons.Key,
+                tint = MaterialTheme.colorScheme.secondary,
                 onClick = onOpenChangePassword,
             )
 
@@ -249,31 +324,38 @@ fun SettingsScreen(
                 title = stringResource(R.string.backup_center),
                 subtitle = settings.backupFolderName ?: stringResource(R.string.backup_never),
                 icon = VaultIcons.Backup,
+                tint = MaterialTheme.colorScheme.tertiary,
                 onClick = onOpenBackup,
             )
             VaultHairlineDivider()
             VaultSettingsItem(
                 title = stringResource(R.string.categories_manage),
                 icon = VaultIcons.Category,
+                tint = MaterialTheme.colorScheme.secondary,
                 onClick = onOpenCategories,
             )
             VaultHairlineDivider()
             VaultSettingsItem(
                 title = stringResource(R.string.trash_title),
                 icon = VaultIcons.Trash,
+                tint = MaterialTheme.vaultx.warning,
                 onClick = onOpenTrash,
             )
         }
 
-        // 4. About & Danger Zone
+        // 4. About
         VaultSettingsGroup(title = stringResource(R.string.about_title)) {
             VaultSettingsItem(
                 title = stringResource(R.string.about_title),
                 subtitle = stringResource(R.string.settings_privacy),
                 icon = VaultIcons.Info,
+                tint = MaterialTheme.colorScheme.secondary,
                 onClick = onOpenAbout,
             )
-            VaultHairlineDivider()
+        }
+
+        // 5. Danger zone
+        VaultSettingsGroup(title = stringResource(R.string.settings_danger_zone)) {
             VaultSettingsItem(
                 title = stringResource(R.string.wipe_vault),
                 icon = VaultIcons.Warning,
@@ -281,6 +363,39 @@ fun SettingsScreen(
                 onClick = { wipePassword = ""; wipeError = false; showWipeDialog = true },
             )
         }
+
+        Text(
+            text = stringResource(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+            style = MaterialTheme.typography.labelSmall.tabular(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.l),
+        )
+    }
+
+    if (showAutoLockDialog) {
+        VaultChoiceDialog(
+            title = stringResource(R.string.auto_lock_title),
+            items = AutoLockTimeout.entries.toList(),
+            selected = settings.autoLockTimeout,
+            onSelect = { scope.launch { app.preferences.setAutoLockTimeout(it) } },
+            onDismiss = { showAutoLockDialog = false },
+            label = { stringResource(autoLockLabelRes(it)) },
+        )
+    }
+
+    if (showClipboardDialog) {
+        VaultChoiceDialog(
+            title = stringResource(R.string.clipboard_clear_title),
+            items = listOf(15, 30, 60, 0),
+            selected = settings.clipboardClearSeconds,
+            onSelect = { scope.launch { app.preferences.setClipboardClearSeconds(it) } },
+            onDismiss = { showClipboardDialog = false },
+            label = {
+                if (it == 0) stringResource(R.string.clipboard_off)
+                else stringResource(R.string.clipboard_seconds, it)
+            },
+        )
     }
 
     if (showWipeDialog) {
@@ -372,7 +487,7 @@ private fun ThemeSelectorRow(
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = Dimens.MinTouchTarget)
+                        .heightIn(min = 44.dp)
                         .onGloballyPositioned { coords ->
                             centerOffset = coords.boundsInRoot().center
                         }
@@ -409,4 +524,24 @@ private fun autoLockLabelRes(t: AutoLockTimeout): Int = when (t) {
     AutoLockTimeout.MINUTES_5 -> R.string.autolock_5m
     AutoLockTimeout.MINUTES_15 -> R.string.autolock_15m
     AutoLockTimeout.MANUAL -> R.string.autolock_manual
+}
+
+/** Current value + chevron shown at the end of a choice row (value text never overrides row semantics). */
+@Composable
+private fun SettingsValueTrailing(value: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Icon(
+            imageVector = VaultIcons.ChevronEnd,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
+        )
+    }
 }

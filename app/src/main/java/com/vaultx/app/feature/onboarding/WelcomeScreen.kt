@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vaultx.app.R
+import com.vaultx.app.core.design.auroraBackdrop
 import com.vaultx.app.core.design.BrandLogoBadge
 import com.vaultx.app.core.design.Dimens
 import com.vaultx.app.core.design.LanguageSwitcher
@@ -32,6 +33,7 @@ fun WelcomeScreen(onCreate: () -> Unit, onRestore: () -> Unit) {
         Box(
             Modifier
                 .fillMaxSize()
+                .auroraBackdrop()
                 .safeDrawingPadding(),
             contentAlignment = Alignment.TopCenter,
         ) {
