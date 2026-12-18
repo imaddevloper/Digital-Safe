@@ -5,11 +5,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vaultx.app.R
 import com.vaultx.app.core.design.*
 import com.vaultx.app.domain.usecase.TrashPolicy
 import com.vaultx.app.feature.vault.VaultViewModel
+import com.vaultx.app.feature.vault.categoryLabelRes
 import kotlinx.coroutines.launch
 
 /** Recently Deleted items with 30-day retention, restore, and permanent deletion. */
@@ -53,7 +55,7 @@ fun RecentlyDeletedScreen(vm: VaultViewModel, onBack: () -> Unit) {
                             ServiceIdentityBadge(entry.serviceName.ifBlank { entry.title }, size = 42.dp)
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(entry.title, style = MaterialTheme.typography.titleMedium)
-                                Text(categoryDisplayName(entry.categoryId, emptyList()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(categoryLabelRes(entry.categoryId)), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                         Text(
