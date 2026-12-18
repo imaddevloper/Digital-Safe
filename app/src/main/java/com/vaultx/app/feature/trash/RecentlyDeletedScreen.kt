@@ -48,8 +48,14 @@ fun RecentlyDeletedScreen(vm: VaultViewModel, onBack: () -> Unit) {
             deletedEntries.forEach { entry ->
                 val daysLeft = entry.deletedAt?.let { TrashPolicy.daysRemaining(it, now) } ?: 30
                 VaultSurfaceCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                        Text(entry.title, style = MaterialTheme.typography.titleMedium)
+                    Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                            ServiceIdentityBadge(entry.serviceName.ifBlank { entry.title }, size = 42.dp)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(entry.title, style = MaterialTheme.typography.titleMedium)
+                                Text(categoryDisplayName(entry.categoryId, emptyList()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
                         Text(
                             stringResource(R.string.trash_days_left, daysLeft),
                             style = MaterialTheme.typography.labelSmall.tabular(),
@@ -75,8 +81,14 @@ fun RecentlyDeletedScreen(vm: VaultViewModel, onBack: () -> Unit) {
             deletedNotes.forEach { note ->
                 val daysLeft = note.deletedAt?.let { TrashPolicy.daysRemaining(it, now) } ?: 30
                 VaultSurfaceCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                        Text(note.title, style = MaterialTheme.typography.titleMedium)
+                    Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                            TranslucentIconWell(icon = VaultIcons.Note, size = 42.dp)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(note.title, style = MaterialTheme.typography.titleMedium)
+                                Text(stringResource(R.string.note_content), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
                         Text(
                             stringResource(R.string.trash_days_left, daysLeft),
                             style = MaterialTheme.typography.labelSmall.tabular(),

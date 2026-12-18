@@ -342,19 +342,10 @@ fun EntryRow(entry: LoginEntry, customCategories: List<CustomCategory> = emptyLi
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
-            Box(
-                Modifier
-                    .size(44.dp)
-                    .clip(Radii.s)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = entry.title.firstOrNull()?.uppercase() ?: "?",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
+            ServiceIdentityBadge(
+                serviceName = entry.serviceName.ifBlank { entry.title },
+                size = 46.dp,
+            )
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = entry.title,

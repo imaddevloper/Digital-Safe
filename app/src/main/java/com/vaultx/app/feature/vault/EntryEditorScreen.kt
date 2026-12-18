@@ -134,6 +134,7 @@ fun EntryEditorScreen(vm: VaultViewModel, entryId: String?, onDone: () -> Unit, 
                                 iconKey = preset.iconKey
                                 showTitleError = false
                             },
+                            icon = { ServiceIdentityBadge(serviceName = preset.title, size = 24.dp) },
                             label = { Text(preset.title) },
                             colors = SuggestionChipDefaults.suggestionChipColors(
                                 containerColor = MaterialTheme.colorScheme.surface,

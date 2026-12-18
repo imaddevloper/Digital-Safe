@@ -99,19 +99,10 @@ fun EntryDetailScreen(vm: VaultViewModel, entryId: String, onEdit: () -> Unit, o
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
-                Box(
-                    Modifier
-                        .size(52.dp)
-                        .clip(Radii.m)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        entry.title.firstOrNull()?.uppercase() ?: "?",
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
+                ServiceIdentityBadge(
+                    serviceName = entry.serviceName.ifBlank { entry.title },
+                    size = 54.dp,
+                )
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     Text(entry.title, style = MaterialTheme.typography.titleLarge)
                     Surface(shape = Radii.xs, color = MaterialTheme.colorScheme.surfaceVariant) {

@@ -103,6 +103,50 @@ fun TranslucentIconWell(
     }
 }
 
+/**
+ * Offline service identity badge. Uses a recognizable short mark and restrained brand color
+ * for common services; unknown/custom services keep a neutral first-letter treatment.
+ * No remote logos, trackers, or network image loading are used.
+ */
+@Composable
+fun ServiceIdentityBadge(
+    serviceName: String,
+    modifier: Modifier = Modifier,
+    size: Dp = 48.dp,
+) {
+    val key = serviceName.trim().lowercase()
+    val identity = when {
+        "instagram" in key -> "IG" to Color(0xFFB64B83)
+        "facebook" in key -> "f" to Color(0xFF1877F2)
+        "google" in key || "gmail" in key -> "G" to Color(0xFF4285F4)
+        "tiktok" in key -> "♪" to Color(0xFF20232B)
+        key == "x" || "twitter" in key -> "X" to Color(0xFF20232B)
+        "snapchat" in key -> "SC" to Color(0xFFE2B900)
+        "youtube" in key -> "▶" to Color(0xFFE53935)
+        "whatsapp" in key -> "WA" to Color(0xFF159D68)
+        "telegram" in key -> "TG" to Color(0xFF229ED9)
+        "github" in key -> "GH" to Color(0xFF596273)
+        "linkedin" in key -> "in" to Color(0xFF0A66C2)
+        "microsoft" in key || "outlook" in key -> "MS" to Color(0xFF2876D2)
+        "amazon" in key -> "a" to Color(0xFFB7791F)
+        else -> (serviceName.trim().firstOrNull()?.uppercase()?.toString() ?: "?") to MaterialTheme.colorScheme.primary
+    }
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(RoundedCornerShape((size.value * 0.28f).dp))
+            .background(identity.second.copy(alpha = if (MaterialTheme.vaultx.isDark) 0.22f else 0.12f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = identity.first,
+            color = if (key.contains("snapchat")) Color(0xFF8A6B00) else identity.second,
+            style = MaterialTheme.typography.titleMedium,
+            maxLines = 1,
+        )
+    }
+}
+
 /** Standard Digital Safe card surface with clean hairline border and optional press-scale feedback. */
 @Composable
 fun VaultSurfaceCard(
@@ -143,7 +187,7 @@ fun VaultSurfaceCard(
         color = containerColor,
         border = BorderStroke(1.dp, borderColor),
         tonalElevation = 0.dp,
-        shadowElevation = 0.dp,
+        shadowElevation = if (MaterialTheme.vaultx.isDark) 0.dp else 1.dp,
     ) {
         Column(content = content)
     }
@@ -215,7 +259,7 @@ fun VaultSecondaryButton(
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
         contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.m),
-        modifier = modifier.heightIn(min = Dimens.ButtonHeight),
+        modifier = modifier.heightIn(min = Dimens.ButtonHeight + 2.dp),
     ) {
         if (icon != null) {
             Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
