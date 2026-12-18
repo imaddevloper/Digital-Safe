@@ -1,13 +1,8 @@
 package com.vaultx.app.feature.shell
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -15,7 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -28,6 +27,10 @@ import androidx.navigation.navArgument
 import com.vaultx.app.R
 import com.vaultx.app.app.VaultXApplication
 import com.vaultx.app.app.appViewModel
+import com.vaultx.app.core.design.LocalReducedMotion
+import com.vaultx.app.core.design.VaultHairlineDivider
+import com.vaultx.app.core.design.VaultIcons
+import com.vaultx.app.core.design.VaultMotion
 import com.vaultx.app.core.storage.AppSettings
 import com.vaultx.app.feature.backup.BackupScreen
 import com.vaultx.app.feature.backup.BackupViewModel
@@ -46,13 +49,18 @@ import com.vaultx.app.feature.vault.EntryEditorScreen
 import com.vaultx.app.feature.vault.VaultListScreen
 import com.vaultx.app.feature.vault.VaultViewModel
 
-/** Top-level destinations (spec 24). Routes carry ids only, never secrets. */
-enum class TopLevel(val route: String, @StringRes val label: Int, val icon: ImageVector) {
-    Home("home", R.string.nav_home, Icons.Filled.Home),
-    Vault("vault", R.string.nav_vault, Icons.Filled.Lock),
-    Generate("generate", R.string.nav_generate, Icons.Filled.Refresh),
-    Security("security", R.string.nav_security, Icons.Filled.CheckCircle),
-    Settings("settings", R.string.nav_settings, Icons.Filled.Settings),
+/** Top-level destinations. Routes carry ids only, never secrets. */
+enum class TopLevel(
+    val route: String,
+    @StringRes val label: Int,
+    val icon: ImageVector,
+    val selectedIcon: ImageVector,
+) {
+    Home("home", R.string.nav_home, VaultIcons.Home, VaultIcons.HomeFilled),
+    Vault("vault", R.string.nav_vault, VaultIcons.Vault, VaultIcons.VaultFilled),
+    Generate("generate", R.string.nav_generate, VaultIcons.Key, VaultIcons.KeyFilled),
+    Security("security", R.string.nav_security, VaultIcons.Security, VaultIcons.SecurityFilled),
+    Settings("settings", R.string.nav_settings, VaultIcons.Settings, VaultIcons.SettingsFilled),
 }
 
 private const val EDITOR = "editor?id={id}"
@@ -60,7 +68,7 @@ private const val DETAIL = "entry/{id}"
 private const val NOTE_EDITOR = "noteEditor?id={id}"
 private const val NOTE_DETAIL = "note/{id}"
 
-/** Bottom bar on compact widths, rail from 600dp (spec 5.3). Bars hide on secondary pages. */
+/** Bottom bar on compact widths, rail from 600dp. Bars hide on secondary pages. */
 @Composable
 fun MainShell(onVaultWiped: () -> Unit = {}) {
     val context = LocalContext.current
@@ -77,6 +85,8 @@ fun MainShell(onVaultWiped: () -> Unit = {}) {
     val expanded = LocalConfiguration.current.screenWidthDp >= 600
     val route = backStack?.destination?.route
     val showBars = TopLevel.entries.any { it.route == route }
+    val reduced = LocalReducedMotion.current
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     fun go(item: TopLevel) = nav.navigate(item.route) {
         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
@@ -90,39 +100,107 @@ fun MainShell(onVaultWiped: () -> Unit = {}) {
     fun openNoteDetail(id: String) = nav.navigate("note/$id")
     fun openNoteEditor(id: String? = null) = nav.navigate(if (id == null) "noteEditor" else "noteEditor?id=$id")
 
-    Row(Modifier.fillMaxSize()) {
+    val navItemColors = NavigationBarItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    val railItemColors = NavigationRailItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.primary,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    Row(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
         if (expanded && showBars) {
-            NavigationRail {
+            NavigationRail(
+                containerColor = MaterialTheme.colorScheme.surface,
+            ) {
                 Spacer(Modifier.weight(1f))
                 TopLevel.entries.forEach { item ->
+                    val isSel = selected(item)
                     NavigationRailItem(
-                        selected(item),
-                        { go(item) },
-                        icon = { Icon(item.icon, null) },
-                        label = { Text(stringResource(item.label)) },
+                        selected = isSel,
+                        onClick = { go(item) },
+                        colors = railItemColors,
+                        icon = { Icon(if (isSel) item.selectedIcon else item.icon, contentDescription = null) },
+                        label = {
+                            Text(
+                                stringResource(item.label),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
                     )
                 }
                 Spacer(Modifier.weight(1f))
             }
+            VerticalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
         }
         Scaffold(
             modifier = Modifier.weight(1f),
+            containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
                 if (!expanded && showBars) {
-                    NavigationBar {
-                        TopLevel.entries.forEach { item ->
-                            NavigationBarItem(
-                                selected(item),
-                                { go(item) },
-                                icon = { Icon(item.icon, null) },
-                                label = { Text(stringResource(item.label), maxLines = 1) },
-                            )
+                    Column {
+                        VaultHairlineDivider()
+                        NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            tonalElevation = 0.dp,
+                        ) {
+                            TopLevel.entries.forEach { item ->
+                                val isSel = selected(item)
+                                NavigationBarItem(
+                                    selected = isSel,
+                                    onClick = { go(item) },
+                                    colors = navItemColors,
+                                    icon = {
+                                        Icon(
+                                            if (isSel) item.selectedIcon else item.icon,
+                                            contentDescription = null,
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            stringResource(item.label),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    },
+                                )
+                            }
                         }
                     }
                 }
             },
         ) { padding ->
-            NavHost(nav, startDestination = TopLevel.Home.route, modifier = Modifier.padding(padding)) {
+            NavHost(
+                navController = nav,
+                startDestination = TopLevel.Home.route,
+                modifier = Modifier.padding(padding),
+                enterTransition = {
+                    val isTab = TopLevel.entries.any { it.route == targetState.destination.route } &&
+                        TopLevel.entries.any { it.route == initialState.destination.route }
+                    if (isTab) VaultMotion.tabEnter(reduced) else VaultMotion.navEnter(reduced, isRtl)
+                },
+                exitTransition = {
+                    val isTab = TopLevel.entries.any { it.route == targetState.destination.route } &&
+                        TopLevel.entries.any { it.route == initialState.destination.route }
+                    if (isTab) VaultMotion.tabExit(reduced) else VaultMotion.navExit(reduced, isRtl)
+                },
+                popEnterTransition = { VaultMotion.navPopEnter(reduced, isRtl) },
+                popExitTransition = { VaultMotion.navPopExit(reduced, isRtl) },
+            ) {
                 composable(TopLevel.Home.route) {
                     HomeScreen(
                         profile = profile,
@@ -135,6 +213,7 @@ fun MainShell(onVaultWiped: () -> Unit = {}) {
                         onGenerate = { go(TopLevel.Generate) },
                         onBackup = { nav.navigate("backup") },
                         onOpenSecurity = { go(TopLevel.Security) },
+                        onOpenVault = { go(TopLevel.Vault) },
                         onOpen = ::openDetail,
                     )
                 }

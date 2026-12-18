@@ -1,39 +1,87 @@
 package com.vaultx.app.app
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vaultx.app.core.design.LocalReducedMotion
+import com.vaultx.app.core.design.VaultMotion
 import com.vaultx.app.domain.model.VaultState
 import com.vaultx.app.feature.authentication.UnlockScreen
 import com.vaultx.app.feature.authentication.UnlockViewModel
 import com.vaultx.app.feature.onboarding.OnboardingFlow
 import com.vaultx.app.feature.onboarding.OnboardingViewModel
 import com.vaultx.app.feature.shell.MainShell
+import com.vaultx.app.feature.startup.SplashLoadingScreen
 import com.vaultx.app.feature.startup.StartupErrorScreen
 import com.vaultx.app.feature.startup.StartupState
 import com.vaultx.app.feature.startup.StartupViewModel
+import kotlinx.coroutines.delay
 
-/** Top-level router: startup state machine (spec 25.3) + vault session state. Back can never bypass Unlock. */
+private enum class AppDestination { SPLASH, UNLOCKED, ONBOARDING, UNLOCK, ERROR }
+
+/** Top-level router: startup state machine + vault session state. Back can never bypass Unlock. */
 @Composable
 fun VaultXApp(startupVm: StartupViewModel) {
     val app = LocalContext.current.applicationContext as VaultXApplication
     val startup by startupVm.state.collectAsStateWithLifecycle()
     val vault by app.vaultService.state.collectAsStateWithLifecycle()
+    val reduced = LocalReducedMotion.current
+
+    var splashRevealed by remember { mutableStateOf(reduced) }
+    LaunchedEffect(reduced) {
+        if (!splashRevealed) {
+            delay(550)
+            splashRevealed = true
+        }
+    }
 
     LaunchedEffect(vault) {
         if (vault is VaultState.Unlocked) startupVm.markVaultCreated()
     }
 
-    if (vault is VaultState.Unlocked) {
-        MainShell(onVaultWiped = startupVm::load)
-    } else when (val s = startup) {
-        StartupState.Loading -> Unit // system splash still visible
-        StartupState.NoVault -> OnboardingFlow(appViewModel { OnboardingViewModel(it.vaultService) })
-        StartupState.VaultExists -> UnlockScreen(
-            appViewModel { UnlockViewModel(it.vaultService, it.preferences, it.biometricKeyManager) },
-        )
-        is StartupState.Error -> StartupErrorScreen(s.kind, onRetry = startupVm::load)
+    val destination = when {
+        vault is VaultState.Unlocked -> AppDestination.UNLOCKED
+        !splashRevealed || startup is StartupState.Loading -> AppDestination.SPLASH
+        startup is StartupState.NoVault -> AppDestination.ONBOARDING
+        startup is StartupState.VaultExists -> AppDestination.UNLOCK
+        else -> AppDestination.ERROR
+    }
+
+    AnimatedContent(
+        targetState = destination,
+        transitionSpec = {
+            if (reduced) {
+                fadeIn(tween(100)) togetherWith fadeOut(tween(100))
+            } else {
+                (fadeIn(tween(VaultMotion.DurationMedium, easing = VaultMotion.EaseStandard)) +
+                    scaleIn(initialScale = 0.985f, animationSpec = tween(VaultMotion.DurationMedium, easing = VaultMotion.EaseEmphasized)))
+                    .togetherWith(fadeOut(tween(VaultMotion.DurationFast, easing = VaultMotion.EaseStandard)))
+            }
+        },
+        label = "rootTransition",
+    ) { dest ->
+        when (dest) {
+            AppDestination.SPLASH -> SplashLoadingScreen()
+            AppDestination.UNLOCKED -> MainShell(onVaultWiped = startupVm::load)
+            AppDestination.ONBOARDING -> OnboardingFlow(appViewModel { OnboardingViewModel(it.vaultService) })
+            AppDestination.UNLOCK -> UnlockScreen(
+                appViewModel { UnlockViewModel(it.vaultService, it.preferences, it.biometricKeyManager) },
+            )
+            AppDestination.ERROR -> {
+                val err = startup as? StartupState.Error
+                if (err != null) StartupErrorScreen(err.kind, onRetry = startupVm::load)
+            }
+        }
     }
 }

@@ -28,6 +28,15 @@ enum class BiometricEligibility {
     UNAVAILABLE,
 }
 
+enum class BiometricPromptError {
+    CANCELED,
+    LOCKOUT,
+    LOCKOUT_PERMANENT,
+    NO_BIOMETRICS,
+    UNAVAILABLE,
+    OTHER,
+}
+
 sealed interface BiometricCryptoResult {
     data class Success(val cipher: Cipher) : BiometricCryptoResult
     data object Invalidated : BiometricCryptoResult
@@ -35,10 +44,10 @@ sealed interface BiometricCryptoResult {
 }
 
 /**
- * Strong-biometric Keystore key wrapping for the vault DEK (spec 12.2).
+ * Strong-biometric Keystore key wrapping for the vault DEK.
  *
  * Security invariants:
- * - Only [BiometricManager.Authenticators.BIOMETRIC_STRONG] is permitted.
+ * - Only [BiometricManager.Authenticators.BIOMETRIC_STRONG] is permitted for vault key access.
  * - Weak face unlock or device-credential fallback is never accepted for Keystore key release.
  * - Enrollment changes invalidate the Keystore key; the user must unlock with Master Password and re-enroll.
  * - Master Password remains the primary fallback at all times.
@@ -57,6 +66,17 @@ class BiometricKeyManager(private val vaultDir: File) {
             BiometricManager.BIOMETRIC_ERROR_SECURITY_UPDATE_REQUIRED -> BiometricEligibility.WEAK_OR_UNSUPPORTED
             else -> BiometricEligibility.UNAVAILABLE
         }
+    }
+
+    /**
+     * Informational check only: detects when the device has weak/convenience biometrics (e.g., 2D face)
+     * without strong hardware, so settings can explain why biometric unlock is unavailable.
+     * Never used to authorize authentication or key release.
+     */
+    fun hasWeakBiometricOnly(context: Context): Boolean {
+        if (checkEligibility(context) == BiometricEligibility.ELIGIBLE) return false
+        val bm = BiometricManager.from(context)
+        return bm.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS
     }
 
     fun isEnrolled(): Boolean = blobFile.exists() && hasKeystoreKey()
@@ -136,7 +156,7 @@ class BiometricKeyManager(private val vaultDir: File) {
         negativeButton: String,
         cipher: Cipher,
         onSuccess: (Cipher) -> Unit,
-        onError: (canceled: Boolean) -> Unit,
+        onError: (BiometricPromptError) -> Unit,
     ) {
         val executor = ContextCompat.getMainExecutor(activity)
         val prompt = BiometricPrompt(
@@ -145,14 +165,22 @@ class BiometricKeyManager(private val vaultDir: File) {
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     val authed = result.cryptoObject?.cipher
-                    if (authed != null) onSuccess(authed) else onError(false)
+                    if (authed != null) onSuccess(authed) else onError(BiometricPromptError.OTHER)
                 }
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-                    val canceled = errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON ||
-                        errorCode == BiometricPrompt.ERROR_USER_CANCELED ||
-                        errorCode == BiometricPrompt.ERROR_CANCELED
-                    onError(canceled)
+                    val mapped = when (errorCode) {
+                        BiometricPrompt.ERROR_NEGATIVE_BUTTON,
+                        BiometricPrompt.ERROR_USER_CANCELED,
+                        BiometricPrompt.ERROR_CANCELED -> BiometricPromptError.CANCELED
+                        BiometricPrompt.ERROR_LOCKOUT -> BiometricPromptError.LOCKOUT
+                        BiometricPrompt.ERROR_LOCKOUT_PERMANENT -> BiometricPromptError.LOCKOUT_PERMANENT
+                        BiometricPrompt.ERROR_NO_BIOMETRICS -> BiometricPromptError.NO_BIOMETRICS
+                        BiometricPrompt.ERROR_HW_UNAVAILABLE,
+                        BiometricPrompt.ERROR_HW_NOT_PRESENT -> BiometricPromptError.UNAVAILABLE
+                        else -> BiometricPromptError.OTHER
+                    }
+                    onError(mapped)
                 }
             },
         )

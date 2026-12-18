@@ -8,11 +8,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vaultx.app.R
-import com.vaultx.app.core.design.FormScaffold
-import com.vaultx.app.core.design.Spacing
-import com.vaultx.app.core.design.ValueField
+import com.vaultx.app.core.design.*
 import com.vaultx.app.domain.model.Categories
 import com.vaultx.app.domain.model.CustomCategory
 import com.vaultx.app.feature.vault.VaultViewModel
@@ -20,7 +19,7 @@ import com.vaultx.app.feature.vault.categoryLabelRes
 import kotlinx.coroutines.launch
 import java.util.UUID
 
-/** Manage custom categories: add, rename, controlled icon, reorder, safe delete with reassignment (spec 35.2). */
+/** Manage custom categories: add, rename, controlled icon, reorder, safe delete with reassignment. */
 @Composable
 fun CategoriesScreen(vm: VaultViewModel, onBack: () -> Unit) {
     val customCategories by vm.customCategories.collectAsStateWithLifecycle()
@@ -32,60 +31,98 @@ fun CategoriesScreen(vm: VaultViewModel, onBack: () -> Unit) {
     var reassignTo by remember { mutableStateOf(Categories.OTHER) }
 
     FormScaffold(stringResource(R.string.categories_manage), onBack = onBack, inShell = true) {
-        Button(onClick = { showCreate = true }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.category_add))
-        }
+        VaultPrimaryButton(
+            text = stringResource(R.string.category_add),
+            onClick = { showCreate = true },
+            modifier = Modifier.fillMaxWidth(),
+            icon = VaultIcons.Add,
+        )
 
-        Text(stringResource(R.string.categories_custom), style = MaterialTheme.typography.titleMedium)
+        VaultSectionHeader(stringResource(R.string.categories_custom))
         if (customCategories.isEmpty()) {
-            Text(
-                stringResource(R.string.categories_custom_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            VaultEmptyState(
+                icon = VaultIcons.Category,
+                title = stringResource(R.string.categories_custom),
+                body = stringResource(R.string.categories_custom_empty),
             )
         } else {
-            customCategories.forEachIndexed { idx, cat ->
-                Card(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(cat.name, style = MaterialTheme.typography.titleMedium)
-                                Text(cat.iconKey, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            if (idx > 0) {
-                                TextButton(onClick = {
+            VaultSurfaceCard(Modifier.fillMaxWidth()) {
+                customCategories.forEachIndexed { idx, cat ->
+                    if (idx > 0) VaultHairlineDivider()
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Spacing.l, vertical = Spacing.m),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+                    ) {
+                        TranslucentIconWell(icon = VaultIcons.Category, size = 38.dp, iconSize = 18.dp)
+                        Column(Modifier.weight(1f)) {
+                            Text(cat.name, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                cat.iconKey,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (idx > 0) {
+                            IconButton(
+                                onClick = {
                                     val ids = customCategories.map { it.id }.toMutableList()
                                     ids[idx] = ids[idx - 1].also { ids[idx - 1] = ids[idx] }
                                     scope.launch { vm.reorderCategories(ids) }
-                                }) { Text("↑") }
+                                },
+                            ) {
+                                Icon(VaultIcons.ArrowUp, contentDescription = stringResource(R.string.move_up), modifier = Modifier.size(18.dp))
                             }
-                            if (idx < customCategories.lastIndex) {
-                                TextButton(onClick = {
+                        }
+                        if (idx < customCategories.lastIndex) {
+                            IconButton(
+                                onClick = {
                                     val ids = customCategories.map { it.id }.toMutableList()
                                     ids[idx] = ids[idx + 1].also { ids[idx + 1] = ids[idx] }
                                     scope.launch { vm.reorderCategories(ids) }
-                                }) { Text("↓") }
+                                },
+                            ) {
+                                Icon(VaultIcons.ArrowDown, contentDescription = stringResource(R.string.move_down), modifier = Modifier.size(18.dp))
                             }
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                            TextButton(onClick = { editing = cat }) { Text(stringResource(R.string.edit)) }
-                            TextButton(
-                                onClick = {
-                                    reassignTo = Categories.OTHER
-                                    deleteTarget = cat
-                                },
-                                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                            ) { Text(stringResource(R.string.delete)) }
+                        IconButton(onClick = { editing = cat }) {
+                            Icon(VaultIcons.Edit, contentDescription = stringResource(R.string.edit), modifier = Modifier.size(18.dp))
+                        }
+                        IconButton(
+                            onClick = {
+                                reassignTo = Categories.OTHER
+                                deleteTarget = cat
+                            },
+                        ) {
+                            Icon(
+                                VaultIcons.Trash,
+                                contentDescription = stringResource(R.string.delete),
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(18.dp),
+                            )
                         }
                     }
                 }
             }
         }
 
-        HorizontalDivider()
-        Text(stringResource(R.string.categories_builtin), style = MaterialTheme.typography.titleMedium)
-        Categories.builtIn.forEach { id ->
-            Text(stringResource(categoryLabelRes(id)), style = MaterialTheme.typography.bodyLarge)
+        VaultSectionHeader(stringResource(R.string.categories_builtin))
+        VaultSurfaceCard(Modifier.fillMaxWidth()) {
+            Categories.builtIn.forEachIndexed { idx, id ->
+                if (idx > 0) VaultHairlineDivider()
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = Spacing.l, vertical = Spacing.m),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+                ) {
+                    TranslucentIconWell(icon = VaultIcons.Folder, size = 34.dp, iconSize = 17.dp)
+                    Text(stringResource(categoryLabelRes(id)), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
         }
     }
 
@@ -109,6 +146,7 @@ fun CategoriesScreen(vm: VaultViewModel, onBack: () -> Unit) {
     deleteTarget?.let { target ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
+            containerColor = MaterialTheme.vaultx.surfaceElevated,
             title = { Text(stringResource(R.string.category_delete_title, target.name)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -150,6 +188,7 @@ private fun CategoryEditDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.vaultx.surfaceElevated,
         title = { Text(stringResource(if (initial == null) R.string.category_add else R.string.category_rename)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
@@ -163,7 +202,15 @@ private fun CategoryEditDialog(
                 Text(stringResource(R.string.category_icon), style = MaterialTheme.typography.labelLarge)
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     items(Categories.controlledIcons) { key ->
-                        FilterChip(iconKey == key, { iconKey = key }, label = { Text(key) })
+                        FilterChip(
+                            selected = iconKey == key,
+                            onClick = { iconKey = key },
+                            label = { Text(key) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        )
                     }
                 }
             }

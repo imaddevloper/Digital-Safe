@@ -27,21 +27,28 @@ class ContrastAndUrlTest {
     }
 
     @Test fun lightAndDarkThemesMeetWcagAaContrast() {
-        // Light palette from Color.kt
-        assertTrue(contrast(0xFFFFFF, 0x087F73) >= 4.5) // onPrimary on primary
-        assertTrue(contrast(0x17232B, 0xF6F8FA) >= 4.5) // onBackground on background
-        assertTrue(contrast(0x17232B, 0xFFFFFF) >= 4.5) // onSurface on surface
-        assertTrue(contrast(0x52616B, 0xFFFFFF) >= 4.5) // onSurfaceVariant on surface
-        assertTrue(contrast(0x17232B, 0xD8F2EC) >= 4.5) // onPrimaryContainer on primaryContainer
+        // Light palette from VaultPalette
+        assertTrue(contrast(0xFFFFFF, 0x087F6B) >= 4.5) // onPrimary on primary
+        assertTrue(contrast(0x17252C, 0xF4F7F8) >= 4.5) // onBackground on background
+        assertTrue(contrast(0x1B2A31, 0xFFFFFF) >= 4.5) // onSurface on surface
+        assertTrue(contrast(0x586A73, 0xFFFFFF) >= 4.5) // onSurfaceSecondary on surface
+        assertTrue(contrast(0x586A73, 0xE9F0F2) >= 4.5) // onSurfaceSecondary on surfaceVariant
+        assertTrue(contrast(0x17252C, 0xD9F2EB) >= 4.5) // onPrimaryContainer on primaryContainer
         assertTrue(contrast(0xFFFFFF, 0xB42332) >= 4.5) // onError on error
+        assertTrue(contrast(0x18794E, 0xFFFFFF) >= 4.5) // success on surface
+        assertTrue(contrast(0x98600D, 0xFFFFFF) >= 4.5) // warning on surface
 
-        // Dark palette from Color.kt
-        assertTrue(contrast(0x06231F, 0x55C6B2) >= 4.5) // onPrimary on primary
-        assertTrue(contrast(0xE7F0F2, 0x0E171B) >= 4.5) // onBackground on background
-        assertTrue(contrast(0xE7F0F2, 0x152329) >= 4.5) // onSurface on surface
-        assertTrue(contrast(0xB3C3C9, 0x152329) >= 4.5) // onSurfaceVariant on surface
-        assertTrue(contrast(0xE7F0F2, 0x16483F) >= 4.5) // onPrimaryContainer on primaryContainer
-        assertTrue(contrast(0x06231F, 0xFF7B83) >= 4.5) // onError on error
+        // Dark palette from VaultPalette
+        assertTrue(contrast(0x06231F, 0x20B99A) >= 4.5) // onPrimary on primary
+        assertTrue(contrast(0xEAF1F3, 0x0B1218) >= 4.5) // onBackground on background
+        assertTrue(contrast(0xE4ECEF, 0x121F29) >= 4.5) // onSurface on surface
+        assertTrue(contrast(0xE4ECEF, 0x1B2B36) >= 4.5) // onSurface on surfaceElevated
+        assertTrue(contrast(0xA8B7BF, 0x121F29) >= 4.5) // onSurfaceSecondary on surface
+        assertTrue(contrast(0xA8B7BF, 0x172630) >= 4.5) // onSurfaceSecondary on surfaceVariant
+        assertTrue(contrast(0xEAF1F3, 0x123D37) >= 4.5) // onPrimaryContainer on primaryContainer
+        assertTrue(contrast(0x06231F, 0xE36D76) >= 4.5) // onError on error
+        assertTrue(contrast(0x45B987, 0x121F29) >= 4.5) // success on surface
+        assertTrue(contrast(0xE5A84B, 0x121F29) >= 4.5) // warning on surface
     }
 
     @Test fun urlValidator_allowsHttpHttps_blocksUnsafeSchemes() {

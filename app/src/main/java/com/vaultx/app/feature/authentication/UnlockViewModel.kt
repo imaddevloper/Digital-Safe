@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.vaultx.app.core.security.BiometricCryptoResult
 import com.vaultx.app.core.security.BiometricEligibility
 import com.vaultx.app.core.security.BiometricKeyManager
+import com.vaultx.app.core.security.BiometricPromptError
 import com.vaultx.app.core.storage.AppPreferencesRepository
 import com.vaultx.app.data.repository.UnlockResult
 import com.vaultx.app.data.repository.VaultService
@@ -25,6 +26,8 @@ enum class UnlockError {
     STORAGE,
     BIOMETRIC_INVALIDATED,
     BIOMETRIC_UNAVAILABLE,
+    BIOMETRIC_LOCKOUT,
+    BIOMETRIC_LOCKOUT_PERMANENT,
 }
 
 sealed interface UnlockUiState {
@@ -36,7 +39,7 @@ sealed interface UnlockUiState {
 
 /**
  * Single-flight unlock with Master Password (primary) and optional BIOMETRIC_STRONG Keystore unlock.
- * After 5 wrong attempts a bounded delay (max 30 s) applies; data is never erased (spec 12.5).
+ * After 5 wrong attempts a bounded delay (max 30 s) applies; data is never erased.
  */
 class UnlockViewModel(
     private val service: VaultService,
@@ -44,6 +47,7 @@ class UnlockViewModel(
     private val biometricKeyManager: BiometricKeyManager? = null,
 ) : ViewModel() {
     var password by mutableStateOf("")
+    var hasAutoPromptedBiometric by mutableStateOf(false)
     private val _ui = MutableStateFlow<UnlockUiState>(UnlockUiState.Idle)
     val ui: StateFlow<UnlockUiState> = _ui
     private var failures = 0
@@ -94,9 +98,19 @@ class UnlockViewModel(
         }
     }
 
-    fun onBiometricError(canceled: Boolean) {
-        if (!canceled) {
-            _ui.value = UnlockUiState.Error(UnlockError.BIOMETRIC_UNAVAILABLE)
+    fun onBiometricError(error: BiometricPromptError) {
+        when (error) {
+            BiometricPromptError.CANCELED -> {
+                if (_ui.value is UnlockUiState.Error) _ui.value = UnlockUiState.Idle
+            }
+            BiometricPromptError.LOCKOUT -> _ui.value = UnlockUiState.Error(UnlockError.BIOMETRIC_LOCKOUT)
+            BiometricPromptError.LOCKOUT_PERMANENT -> _ui.value = UnlockUiState.Error(UnlockError.BIOMETRIC_LOCKOUT_PERMANENT)
+            BiometricPromptError.NO_BIOMETRICS -> {
+                viewModelScope.launch { preferences?.setBiometricEnabled(false) }
+                _ui.value = UnlockUiState.Error(UnlockError.BIOMETRIC_UNAVAILABLE)
+            }
+            BiometricPromptError.UNAVAILABLE,
+            BiometricPromptError.OTHER -> _ui.value = UnlockUiState.Error(UnlockError.BIOMETRIC_UNAVAILABLE)
         }
     }
 
@@ -105,6 +119,7 @@ class UnlockViewModel(
             UnlockResult.SUCCESS -> {
                 password = ""
                 failures = 0
+                hasAutoPromptedBiometric = false
                 _ui.value = UnlockUiState.Idle
             }
             UnlockResult.WRONG_PASSWORD -> {
