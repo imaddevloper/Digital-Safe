@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vaultx.app.R
 import com.vaultx.app.core.design.*
 import com.vaultx.app.domain.usecase.TrashPolicy
