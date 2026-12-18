@@ -19,7 +19,22 @@ class StartupViewModel(
     private val repository: VaultSetupRepository,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val timeoutMillis: Long = 3_000,
+    private val elapsedRealtime: () -> Long = { System.nanoTime() / 1_000_000L },
 ) : ViewModel() {
+
+    private val startupStartedAtMillis = elapsedRealtime()
+    @Volatile private var brandedSplashCompleted = false
+
+    /** Remaining part of the requested branded startup presentation, including system splash time. */
+    fun remainingBrandedSplashMillis(minimumDurationMillis: Long = 5_000L): Long =
+        (minimumDurationMillis - (elapsedRealtime() - startupStartedAtMillis)).coerceAtLeast(0L)
+
+    /** Retained by the activity ViewModel so configuration recreation does not replay the splash. */
+    fun hasCompletedBrandedSplash(): Boolean = brandedSplashCompleted
+
+    fun markBrandedSplashCompleted() {
+        brandedSplashCompleted = true
+    }
 
     private val _state = MutableStateFlow<StartupState>(StartupState.Loading)
     val state: StateFlow<StartupState> = _state

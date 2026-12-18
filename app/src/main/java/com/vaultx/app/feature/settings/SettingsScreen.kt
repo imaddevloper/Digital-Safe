@@ -372,7 +372,7 @@ private fun ThemeSelectorRow(
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = 44.dp)
+                        .heightIn(min = Dimens.MinTouchTarget)
                         .onGloballyPositioned { coords ->
                             centerOffset = coords.boundsInRoot().center
                         }

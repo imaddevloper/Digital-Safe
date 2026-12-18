@@ -36,14 +36,12 @@ fun SplashLoadingScreen(modifier: Modifier = Modifier) {
     val logoScale = remember { Animatable(if (reduced) 1f else 0.90f) }
 
     LaunchedEffect(reduced) {
-        if (!reduced) {
-            logoAlpha.animateTo(1f, tween(320, easing = VaultMotion.EaseStandard))
-        }
+        if (reduced) logoAlpha.snapTo(1f)
+        else logoAlpha.animateTo(1f, tween(320, easing = VaultMotion.EaseStandard))
     }
     LaunchedEffect(reduced) {
-        if (!reduced) {
-            logoScale.animateTo(1f, tween(420, easing = VaultMotion.EaseEmphasized))
-        }
+        if (reduced) logoScale.snapTo(1f)
+        else logoScale.animateTo(1f, tween(420, easing = VaultMotion.EaseEmphasized))
     }
 
     Surface(

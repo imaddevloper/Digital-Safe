@@ -129,6 +129,7 @@ fun VaultSurfaceCard(
                 Modifier.clip(shape).clickable(
                     interactionSource = interaction,
                     indication = ripple(),
+                    role = Role.Button,
                     onClick = onClick,
                 )
             } else {
@@ -252,7 +253,7 @@ fun VaultDestructiveButton(
     }
 }
 
-/** Refined segmented selector with Digital Safe's branded teal active surface (never M3 purple). */
+/** Refined segmented selector using the shared sapphire primary and semantic surface tokens. */
 @Composable
 fun <T> VaultSegmentedControl(
     items: List<T>,
@@ -286,7 +287,7 @@ fun <T> VaultSegmentedControl(
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = 42.dp)
+                        .heightIn(min = Dimens.MinTouchTarget)
                         .clip(Radii.xs)
                         .clickable(role = Role.Tab, onClick = { onSelect(item) }),
                     shape = Radii.xs,
@@ -322,8 +323,8 @@ fun VaultSectionHeader(
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
         if (actionLabel != null && onAction != null) {
@@ -367,8 +368,8 @@ fun VaultSettingsItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 60.dp)
-            .clickable(onClick = onClick)
+            .heightIn(min = Dimens.MinTouchTarget + 12.dp)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.l, vertical = Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),

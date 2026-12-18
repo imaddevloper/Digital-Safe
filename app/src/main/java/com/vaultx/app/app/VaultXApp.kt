@@ -38,11 +38,15 @@ fun VaultXApp(startupVm: StartupViewModel) {
     val vault by app.vaultService.state.collectAsStateWithLifecycle()
     val reduced = LocalReducedMotion.current
 
-    var splashRevealed by remember { mutableStateOf(reduced) }
-    LaunchedEffect(reduced) {
-        if (!splashRevealed) {
-            delay(550)
+    var splashRevealed by remember(startupVm) { mutableStateOf(startupVm.hasCompletedBrandedSplash()) }
+    LaunchedEffect(startup, reduced) {
+        // The system splash is held while startup work runs. Continue seamlessly in the
+        // in-app branded surface only for the remainder of the five-second total target.
+        if (startup !is StartupState.Loading) {
+            val remaining = startupVm.remainingBrandedSplashMillis()
+            if (remaining > 0L) delay(remaining)
             splashRevealed = true
+            startupVm.markBrandedSplashCompleted()
         }
     }
 

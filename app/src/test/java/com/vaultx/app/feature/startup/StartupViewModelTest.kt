@@ -55,4 +55,22 @@ class StartupViewModelTest {
         vm.load(); advanceUntilIdle()
         assertEquals(StartupState.NoVault, vm.state.value)
     }
+    @Test fun brandedSplashUsesOnlyTheRemainingMinimumDuration() = runTest(dispatcher) {
+        var now = 1_000L
+        val vm = StartupViewModel(
+            repository = object : VaultSetupRepository { override fun readStatus() = SetupStatus.NONE },
+            io = dispatcher,
+            elapsedRealtime = { now },
+        )
+        advanceUntilIdle()
+        assertEquals(5_000L, vm.remainingBrandedSplashMillis())
+        now += 1_750L
+        assertEquals(3_250L, vm.remainingBrandedSplashMillis())
+        now += 4_000L
+        assertEquals(0L, vm.remainingBrandedSplashMillis())
+        assertEquals(false, vm.hasCompletedBrandedSplash())
+        vm.markBrandedSplashCompleted()
+        assertEquals(true, vm.hasCompletedBrandedSplash())
+    }
+
 }

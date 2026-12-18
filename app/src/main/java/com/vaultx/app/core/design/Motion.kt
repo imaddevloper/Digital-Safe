@@ -23,7 +23,7 @@ object VaultMotion {
     const val DurationFast = 160
     const val DurationMedium = 260
     const val DurationSlow = 420
-    const val DurationThemeReveal = 520
+    const val DurationThemeReveal = 1_050
 
     val EaseStandard = CubicBezierEasing(0.2f, 0f, 0f, 1f)
     val EaseEmphasized = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)

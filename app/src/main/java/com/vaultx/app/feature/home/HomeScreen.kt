@@ -54,50 +54,59 @@ fun HomeScreen(
             .padding(horizontal = Spacing.l, vertical = Spacing.l),
         verticalArrangement = Arrangement.spacedBy(Spacing.l),
     ) {
-        // 1. Header: Logo, greeting, and offline status pill
-        Row(
+        // 1. Branded dashboard header: clear hierarchy without exposing vault contents.
+        VaultSurfaceCard(
             modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            shape = Radii.l,
+            containerColor = MaterialTheme.colorScheme.surface,
         ) {
-            BrandLogoBadge(size = 44.dp)
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = if (profile != null) {
-                        stringResource(R.string.home_greeting, profile.firstName)
-                    } else {
-                        stringResource(R.string.nav_home)
-                    },
-                    style = MaterialTheme.typography.headlineSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = stringResource(R.string.home_vault_status_ready),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Surface(
-                shape = Radii.full,
-                color = MaterialTheme.colorScheme.primaryContainer,
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(Spacing.m),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
-                Row(
-                    Modifier.padding(horizontal = Spacing.m, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                ) {
-                    Icon(
-                        VaultIcons.Lock,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(14.dp),
+                BrandLogoBadge(size = 48.dp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = if (profile != null) {
+                            stringResource(R.string.home_greeting, profile.firstName)
+                        } else {
+                            stringResource(R.string.nav_home)
+                        },
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        stringResource(R.string.home_vault_offline_badge),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
+                        text = stringResource(R.string.home_vault_status_ready),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+                Surface(
+                    shape = Radii.full,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = Spacing.s, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                    ) {
+                        Icon(
+                            VaultIcons.Lock,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            stringResource(R.string.home_vault_offline_badge),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                        )
+                    }
                 }
             }
         }
@@ -111,23 +120,31 @@ fun HomeScreen(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .heightIn(min = 52.dp)
-                    .padding(horizontal = Spacing.l, vertical = Spacing.m),
+                    .heightIn(min = 60.dp)
+                    .padding(horizontal = Spacing.m, vertical = Spacing.m),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
-                Icon(
-                    VaultIcons.Search,
+                TranslucentIconWell(
+                    icon = VaultIcons.Search,
+                    tint = MaterialTheme.colorScheme.primary,
+                    size = 36.dp,
+                    iconSize = 18.dp,
                     contentDescription = stringResource(R.string.search),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
                 )
                 Text(
                     stringResource(R.string.home_search_hint),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                )
+                Icon(
+                    VaultIcons.ChevronEnd,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                    modifier = Modifier.size(18.dp),
                 )
             }
         }
@@ -341,10 +358,15 @@ private fun DashboardMetricTile(
                 .padding(Spacing.m),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+            TranslucentIconWell(
+                icon = icon,
+                tint = tint,
+                size = 34.dp,
+                iconSize = 17.dp,
+            )
             Text(
                 text = count.toString(),
-                style = MaterialTheme.typography.titleLarge.tabular(),
+                style = MaterialTheme.typography.headlineSmall.tabular(),
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
@@ -374,18 +396,19 @@ private fun QuickActionTile(
         Column(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 84.dp)
+                .heightIn(min = 100.dp)
                 .padding(Spacing.m),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.CenterVertically),
         ) {
-            TranslucentIconWell(icon = icon, tint = tint, size = 38.dp, iconSize = 19.dp)
+            TranslucentIconWell(icon = icon, tint = tint, size = 42.dp, iconSize = 20.dp)
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             )
         }
     }
