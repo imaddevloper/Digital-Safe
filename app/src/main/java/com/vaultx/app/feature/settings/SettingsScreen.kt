@@ -70,7 +70,7 @@ fun SettingsScreen(
         Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.l, vertical = Spacing.l),
+            .padding(horizontal = Spacing.xl, vertical = Spacing.xl),
         verticalArrangement = Arrangement.spacedBy(Spacing.xl),
     ) {
         Text(stringResource(R.string.settings_title), style = MaterialTheme.typography.headlineSmall)
@@ -135,6 +135,11 @@ fun SettingsScreen(
                     onClick = onOpenBackup,
                     modifier = Modifier.weight(1f),
                 )
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+            ) {
                 VaultShortcutTile(
                     icon = VaultIcons.Key,
                     label = stringResource(R.string.shortcut_password),
@@ -455,7 +460,7 @@ private fun ThemeSelectorRow(
         modifier = Modifier.fillMaxWidth(),
         shape = Radii.m,
         color = MaterialTheme.colorScheme.surfaceVariant,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             modifier = Modifier.padding(Spacing.xs),
@@ -487,7 +492,7 @@ private fun ThemeSelectorRow(
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = 44.dp)
+                        .heightIn(min = Dimens.MinTouchTarget)
                         .onGloballyPositioned { coords ->
                             centerOffset = coords.boundsInRoot().center
                         }

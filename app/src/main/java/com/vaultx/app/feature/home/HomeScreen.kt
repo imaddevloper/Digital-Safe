@@ -56,8 +56,8 @@ fun HomeScreen(
             .fillMaxSize()
             .auroraBackdrop()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = Spacing.l, vertical = Spacing.l),
-        verticalArrangement = Arrangement.spacedBy(Spacing.l),
+            .padding(horizontal = Spacing.xl, vertical = Spacing.xl),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xl),
     ) {
         // 1. Header: Logo, greeting, and offline status pill
         Row(
@@ -66,7 +66,7 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             BrandLogoBadge(size = 44.dp)
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(
                     text = if (profile != null) {
                         stringResource(R.string.home_greeting, profile.firstName)
@@ -216,6 +216,11 @@ fun HomeScreen(
                     onClick = onGenerate,
                     modifier = Modifier.weight(1f),
                 )
+            }
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+            ) {
                 VaultShortcutTile(
                     icon = VaultIcons.Backup,
                     label = stringResource(R.string.settings_backup_section),
@@ -319,7 +324,7 @@ private fun DashboardMetricTile(
         modifier = modifier,
         onClick = onClick,
         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        borderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+        borderColor = MaterialTheme.colorScheme.outlineVariant,
         shape = Radii.m,
     ) {
         Column(
@@ -338,7 +343,7 @@ private fun DashboardMetricTile(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

@@ -20,8 +20,8 @@ object Spacing {
 object Radii {
     val xs = RoundedCornerShape(8.dp)
     val s = RoundedCornerShape(12.dp)
-    val m = RoundedCornerShape(14.dp)
-    val l = RoundedCornerShape(18.dp)
+    val m = RoundedCornerShape(16.dp)
+    val l = RoundedCornerShape(20.dp)
     val xl = RoundedCornerShape(24.dp)
     val full = RoundedCornerShape(50)
 }
@@ -29,7 +29,7 @@ object Radii {
 object Dimens {
     val ButtonHeight = 52.dp
     val MinTouchTarget = 48.dp
-    val IconWellSize = 42.dp
+    val IconWellSize = 44.dp
     val MaxContentWidth = 580.dp
 }
 

@@ -28,7 +28,7 @@ val AppLayoutDirection: LayoutDirection = LayoutDirection.Ltr
 
 /**
  * Digital Safe Theme.
- * The CAVR palette is the default. Material You dynamic color is an explicit opt-in ([dynamicColor],
+ * The quiet navy palette is the default. Material You dynamic color is an explicit opt-in ([dynamicColor],
  * Android 12+ only, off by default) so wallpaper colors never replace the brand unexpectedly.
  * Layout direction is deliberately fixed (see [AppLayoutDirection]); previews may override it.
  */

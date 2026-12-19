@@ -46,13 +46,13 @@ internal val VaultXTypography = Typography(
     headlineSmall = style(FontWeight.SemiBold, 21, 30),
     titleLarge = style(FontWeight.SemiBold, 18, 26),
     titleMedium = style(FontWeight.SemiBold, 16, 24),
-    titleSmall = style(FontWeight.SemiBold, 14, 20),
-    bodyLarge = style(FontWeight.Normal, 15, 24),
+    titleSmall = style(FontWeight.SemiBold, 15, 22),
+    bodyLarge = style(FontWeight.Normal, 16, 26),
     bodyMedium = style(FontWeight.Normal, 14, 22),
-    bodySmall = style(FontWeight.Normal, 12, 18),
+    bodySmall = style(FontWeight.Normal, 13, 20),
     labelLarge = style(FontWeight.SemiBold, 14, 20),
     labelMedium = style(FontWeight.Medium, 12, 18),
-    labelSmall = style(FontWeight.Medium, 11, 16),
+    labelSmall = style(FontWeight.Medium, 12, 18),
 )
 
 fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = "tnum")

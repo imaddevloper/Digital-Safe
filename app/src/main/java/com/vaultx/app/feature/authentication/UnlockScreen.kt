@@ -93,7 +93,7 @@ fun UnlockScreen(vm: UnlockViewModel) {
                     .verticalScroll(rememberScrollState())
                     .imePadding()
                     .padding(horizontal = Spacing.xl, vertical = Spacing.xxl),
-                verticalArrangement = Arrangement.spacedBy(Spacing.l),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xxl),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 BrandLogoBadge(size = 72.dp)
@@ -135,8 +135,8 @@ fun UnlockScreen(vm: UnlockViewModel) {
 
                 VaultSurfaceCard(Modifier.fillMaxWidth()) {
                     Column(
-                        Modifier.padding(Spacing.l),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.m),
+                        Modifier.padding(Spacing.xl),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.l),
                     ) {
                         SecretField(
                             value = vm.password,

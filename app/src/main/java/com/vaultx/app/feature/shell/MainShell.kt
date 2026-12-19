@@ -148,7 +148,7 @@ fun MainShell(onVaultWiped: () -> Unit = {}) {
                 }
                 Spacer(Modifier.weight(1f))
             }
-            VerticalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+            VerticalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
         }
         Scaffold(
             modifier = Modifier.weight(1f),
@@ -169,8 +169,8 @@ fun MainShell(onVaultWiped: () -> Unit = {}) {
                                     colors = navItemColors,
                                     icon = {
                                         val iconScale by animateFloatAsState(
-                                            targetValue = if (isSel) 1.16f else 1f,
-                                            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+                                            targetValue = if (isSel) 1.04f else 1f,
+                                            animationSpec = spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessLow),
                                             label = "navIconScale",
                                         )
                                         Icon(

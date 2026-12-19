@@ -7,34 +7,32 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 /**
- * Centralized CAVR / Digital Safe semantic palette: Midnight Navy + Sapphire Blue + Cool Cyan + Soft Violet.
- * Source of truth: UI/UX Stabilization & Redesign Brief, section 4. Only light/dark tonal values that failed
- * WCAG AA were adjusted (light `secondary` 24738F -> 216D88, see docs/REDESIGN_BRIEF_STATUS.md).
- * All Material 3 slots are mapped explicitly so no baseline purple can appear. Screens must use
- * MaterialTheme.colorScheme / MaterialTheme.vaultx, never raw hex values.
+ * Quiet Digital Safe palette: deep navy actions, cool neutral surfaces and restrained blue accents.
+ * Semantic success/warning/error/favorite colors stay distinct. Light and dark modes remain supported.
+ * Screens consume MaterialTheme.colorScheme / MaterialTheme.vaultx rather than raw color values.
  */
 object VaultPalette {
     // Light
-    val LightBackground = Color(0xFFF4F6FC)
+    val LightBackground = Color(0xFFF5F7FA)
     val LightSurface = Color(0xFFFFFFFF)
-    val LightSurfaceContainer = Color(0xFFEAF0FA)
+    val LightSurfaceContainer = Color(0xFFEDF1F6)
     val LightSurfaceElevated = Color(0xFFFFFFFF)
-    val LightSurfaceHighest = Color(0xFFDFE7F4)
-    val LightPrimary = Color(0xFF365FC4)
-    val LightPrimaryPressed = Color(0xFF2A4FAB)
-    val LightPrimaryContainer = Color(0xFFDCE5FF)
-    val LightOnPrimaryContainer = Color(0xFF142D65)
-    val LightSecondary = Color(0xFF216D88)
-    val LightSecondaryContainer = Color(0xFFD4EFF8)
-    val LightOnSecondaryContainer = Color(0xFF103B4C)
-    val LightTertiary = Color(0xFF7051B5)
-    val LightTertiaryContainer = Color(0xFFEBDDFF)
-    val LightOnTertiaryContainer = Color(0xFF2B174F)
-    val LightOnBackground = Color(0xFF172238)
-    val LightOnSurface = Color(0xFF1C2940)
-    val LightOnSurfaceSecondary = Color(0xFF53627A)
-    val LightOutline = Color(0xFFAAB7CC)
-    val LightOutlineVariant = Color(0xFFD5DEEB)
+    val LightSurfaceHighest = Color(0xFFE3EAF2)
+    val LightPrimary = Color(0xFF23446C)
+    val LightPrimaryPressed = Color(0xFF193553)
+    val LightPrimaryContainer = Color(0xFFE4EDF8)
+    val LightOnPrimaryContainer = Color(0xFF183452)
+    val LightSecondary = Color(0xFF376578)
+    val LightSecondaryContainer = Color(0xFFE5EFF3)
+    val LightOnSecondaryContainer = Color(0xFF244551)
+    val LightTertiary = Color(0xFF526681)
+    val LightTertiaryContainer = Color(0xFFE9EDF4)
+    val LightOnTertiaryContainer = Color(0xFF2C3E56)
+    val LightOnBackground = Color(0xFF182638)
+    val LightOnSurface = Color(0xFF1E2D40)
+    val LightOnSurfaceSecondary = Color(0xFF526176)
+    val LightOutline = Color(0xFF93A2B6)
+    val LightOutlineVariant = Color(0xFFD9E1EB)
     val LightSuccess = Color(0xFF237A52)
     val LightSuccessContainer = Color(0xFFDDF3E7)
     val LightWarning = Color(0xFF8A5A0A)
@@ -45,26 +43,26 @@ object VaultPalette {
     val LightFavoriteContainer = Color(0xFFFAE6EC)
 
     // Dark
-    val DarkBackground = Color(0xFF0B1020)
-    val DarkSurface = Color(0xFF111A2B)
-    val DarkSurfaceContainer = Color(0xFF172338)
-    val DarkSurfaceElevated = Color(0xFF1D2B43)
-    val DarkSurfaceHighest = Color(0xFF263752)
-    val DarkPrimary = Color(0xFF8AA8FF)
-    val DarkPrimaryPressed = Color(0xFF7391EE)
-    val DarkPrimaryContainer = Color(0xFF263B69)
-    val DarkOnPrimaryContainer = Color(0xFFDCE5FF)
-    val DarkSecondary = Color(0xFF70C7E8)
-    val DarkSecondaryContainer = Color(0xFF173D52)
-    val DarkOnSecondaryContainer = Color(0xFFD2F1FF)
-    val DarkTertiary = Color(0xFFC0A7F5)
-    val DarkTertiaryContainer = Color(0xFF3A2B59)
-    val DarkOnTertiaryContainer = Color(0xFFEBDDFF)
-    val DarkOnBackground = Color(0xFFE9EEF9)
-    val DarkOnSurface = Color(0xFFE4EAF6)
-    val DarkOnSurfaceSecondary = Color(0xFFB2BED2)
-    val DarkOutline = Color(0xFF43516A)
-    val DarkOutlineVariant = Color(0xFF2D3A50)
+    val DarkBackground = Color(0xFF0F1724)
+    val DarkSurface = Color(0xFF162132)
+    val DarkSurfaceContainer = Color(0xFF1C293C)
+    val DarkSurfaceElevated = Color(0xFF233248)
+    val DarkSurfaceHighest = Color(0xFF2B3D54)
+    val DarkPrimary = Color(0xFFA9C7EA)
+    val DarkPrimaryPressed = Color(0xFF96B5D9)
+    val DarkPrimaryContainer = Color(0xFF263E5C)
+    val DarkOnPrimaryContainer = Color(0xFFE4EDF8)
+    val DarkSecondary = Color(0xFF9FC8D5)
+    val DarkSecondaryContainer = Color(0xFF253E4B)
+    val DarkOnSecondaryContainer = Color(0xFFDFEFF4)
+    val DarkTertiary = Color(0xFFB9C9DF)
+    val DarkTertiaryContainer = Color(0xFF303F55)
+    val DarkOnTertiaryContainer = Color(0xFFE9EDF4)
+    val DarkOnBackground = Color(0xFFEDF2F8)
+    val DarkOnSurface = Color(0xFFE6EDF6)
+    val DarkOnSurfaceSecondary = Color(0xFFB8C5D6)
+    val DarkOutline = Color(0xFF60738C)
+    val DarkOutlineVariant = Color(0xFF34475F)
     val DarkSuccess = Color(0xFF65C99A)
     val DarkSuccessContainer = Color(0xFF12382B)
     val DarkWarning = Color(0xFFF2C477)
@@ -99,9 +97,9 @@ internal val LightScheme: ColorScheme = lightColorScheme(
     inverseSurface = VaultPalette.DarkSurface,
     inverseOnSurface = VaultPalette.DarkOnSurface,
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF7F9FD),
+    surfaceContainerLow = Color(0xFFF8FAFC),
     surfaceContainer = VaultPalette.LightSurfaceContainer,
-    surfaceContainerHigh = Color(0xFFE4EBF7),
+    surfaceContainerHigh = Color(0xFFE8EEF5),
     surfaceContainerHighest = VaultPalette.LightSurfaceHighest,
     outline = VaultPalette.LightOutline,
     outlineVariant = VaultPalette.LightOutlineVariant,
@@ -114,16 +112,16 @@ internal val LightScheme: ColorScheme = lightColorScheme(
 
 internal val DarkScheme: ColorScheme = darkColorScheme(
     primary = VaultPalette.DarkPrimary,
-    onPrimary = Color(0xFF101A35),
+    onPrimary = Color(0xFF15283D),
     primaryContainer = VaultPalette.DarkPrimaryContainer,
     onPrimaryContainer = VaultPalette.DarkOnPrimaryContainer,
     inversePrimary = VaultPalette.LightPrimary,
     secondary = VaultPalette.DarkSecondary,
-    onSecondary = Color(0xFF08202D),
+    onSecondary = Color(0xFF172D36),
     secondaryContainer = VaultPalette.DarkSecondaryContainer,
     onSecondaryContainer = VaultPalette.DarkOnSecondaryContainer,
     tertiary = VaultPalette.DarkTertiary,
-    onTertiary = Color(0xFF24163F),
+    onTertiary = Color(0xFF22334B),
     tertiaryContainer = VaultPalette.DarkTertiaryContainer,
     onTertiaryContainer = VaultPalette.DarkOnTertiaryContainer,
     background = VaultPalette.DarkBackground,
@@ -135,8 +133,8 @@ internal val DarkScheme: ColorScheme = darkColorScheme(
     surfaceTint = Color.Transparent,
     inverseSurface = VaultPalette.LightSurface,
     inverseOnSurface = VaultPalette.LightOnSurface,
-    surfaceContainerLowest = Color(0xFF080C19),
-    surfaceContainerLow = Color(0xFF0E1625),
+    surfaceContainerLowest = Color(0xFF0B121D),
+    surfaceContainerLow = Color(0xFF121C2B),
     surfaceContainer = VaultPalette.DarkSurfaceContainer,
     surfaceContainerHigh = VaultPalette.DarkSurfaceElevated,
     surfaceContainerHighest = VaultPalette.DarkSurfaceHighest,

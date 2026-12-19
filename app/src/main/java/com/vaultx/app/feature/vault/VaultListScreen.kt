@@ -122,13 +122,13 @@ fun VaultListScreen(
             Modifier
                 .fillMaxSize()
                 .padding(pad)
-                .padding(horizontal = Spacing.l),
+                .padding(horizontal = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .padding(top = Spacing.l),
+                    .padding(top = Spacing.xl),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -294,7 +294,7 @@ private fun EmptyFilterBox(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(top = Spacing.l),
+            .padding(top = Spacing.xl),
         contentAlignment = Alignment.TopCenter,
     ) {
         if (isTrulyEmpty) {
@@ -340,7 +340,7 @@ fun EntryRow(entry: LoginEntry, customCategories: List<CustomCategory> = emptyLi
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.m, vertical = Spacing.m),
+                .padding(horizontal = Spacing.l, vertical = Spacing.l),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
@@ -350,7 +350,7 @@ fun EntryRow(entry: LoginEntry, customCategories: List<CustomCategory> = emptyLi
                 websiteUrl = entry.websiteUrl,
                 size = 44.dp,
             )
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(
                     text = entry.title,
                     style = MaterialTheme.typography.titleMedium,
@@ -401,7 +401,7 @@ fun NoteRow(note: SecureNote, customCategories: List<CustomCategory> = emptyList
         Row(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.m, vertical = Spacing.m),
+                .padding(horizontal = Spacing.l, vertical = Spacing.l),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
@@ -411,7 +411,7 @@ fun NoteRow(note: SecureNote, customCategories: List<CustomCategory> = emptyList
                 size = 44.dp,
                 iconSize = 21.dp,
             )
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(
                     text = note.title,
                     style = MaterialTheme.typography.titleMedium,

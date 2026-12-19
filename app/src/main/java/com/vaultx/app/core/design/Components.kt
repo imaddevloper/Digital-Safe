@@ -85,7 +85,7 @@ fun TranslucentIconWell(
     icon: ImageVector,
     modifier: Modifier = Modifier,
     tint: Color = MaterialTheme.colorScheme.primary,
-    containerColor: Color = tint.copy(alpha = if (MaterialTheme.vaultx.isDark) 0.16f else 0.12f),
+    containerColor: Color = tint.copy(alpha = if (MaterialTheme.vaultx.isDark) 0.12f else 0.07f),
     size: Dp = Dimens.IconWellSize,
     iconSize: Dp = (size.value * 0.5f).dp,
     contentDescription: String? = null,
@@ -112,7 +112,7 @@ fun VaultSurfaceCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     containerColor: Color = MaterialTheme.colorScheme.surface,
-    borderColor: Color = MaterialTheme.colorScheme.outline.copy(alpha = if (MaterialTheme.vaultx.isDark) 0.55f else 0.7f),
+    borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
     shape: RoundedCornerShape = Radii.l,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -120,7 +120,7 @@ fun VaultSurfaceCard(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (onClick != null && pressed && !reduced) 0.985f else 1f,
+        targetValue = if (onClick != null && pressed && !reduced) 0.995f else 1f,
         animationSpec = tween(VaultMotion.DurationFast, easing = VaultMotion.EaseStandard),
         label = "cardScale",
     )
@@ -164,13 +164,13 @@ fun VaultPrimaryButton(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed && enabled && !loading && !reduced) 0.98f else 1f,
+        targetValue = if (pressed && enabled && !loading && !reduced) 0.99f else 1f,
         animationSpec = tween(VaultMotion.DurationFast),
         label = "primaryBtnScale",
     )
     val scheme = MaterialTheme.colorScheme
     val active = enabled && !loading
-    val endColor = lerp(scheme.primary, if (MaterialTheme.vaultx.isDark) scheme.secondary else scheme.tertiary, 0.55f)
+    val endColor = lerp(scheme.primary, MaterialTheme.vaultx.primaryPressed, 0.12f)
     val brush = if (enabled) {
         Brush.horizontalGradient(listOf(scheme.primary, endColor))
     } else {
@@ -193,7 +193,7 @@ fun VaultPrimaryButton(
             .heightIn(min = Dimens.ButtonHeight)
             .clip(Radii.s)
             .background(brush)
-            .then(if (active) Modifier.shineSweep(periodMillis = 5200, highlight = Color.White.copy(alpha = 0.18f)) else Modifier),
+            .then(if (active) Modifier.shineSweep(periodMillis = 5200, highlight = Color.White.copy(alpha = 0.025f)) else Modifier),
     ) {
         if (loading) {
             CircularProgressIndicator(
@@ -266,7 +266,7 @@ fun VaultDestructiveButton(
     }
 }
 
-/** Refined segmented selector with Digital Safe's branded teal active surface (never M3 purple). */
+/** Neutral segmented selector with a clearly defined navy active option. */
 @Composable
 fun <T> VaultSegmentedControl(
     items: List<T>,
@@ -279,7 +279,7 @@ fun <T> VaultSegmentedControl(
         modifier = modifier.fillMaxWidth(),
         shape = Radii.m,
         color = MaterialTheme.colorScheme.surfaceVariant,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
             modifier = Modifier.padding(Spacing.xs),
@@ -300,7 +300,7 @@ fun <T> VaultSegmentedControl(
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .heightIn(min = 42.dp)
+                        .heightIn(min = Dimens.MinTouchTarget)
                         .clip(Radii.xs)
                         .clickable(role = Role.Tab, onClick = { onSelect(item) }),
                     shape = Radii.xs,
@@ -337,7 +337,7 @@ fun VaultSectionHeader(
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
         if (actionLabel != null && onAction != null) {
@@ -358,7 +358,7 @@ fun VaultSettingsGroup(
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(horizontal = Spacing.xs),
         )
         VaultSurfaceCard(modifier = Modifier.fillMaxWidth(), content = content)
@@ -381,14 +381,14 @@ fun VaultSettingsItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 60.dp)
+            .heightIn(min = 68.dp)
             .clickable(onClick = onClick)
             .padding(horizontal = Spacing.l, vertical = Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
         if (icon != null) {
-            TranslucentIconWell(icon = icon, tint = iconTint, size = 38.dp, iconSize = 19.dp)
+            TranslucentIconWell(icon = icon, tint = iconTint, size = 40.dp, iconSize = 20.dp)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = titleColor)
@@ -422,7 +422,7 @@ fun VaultSettingsToggle(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 60.dp)
+            .heightIn(min = 68.dp)
             .clickable(enabled = enabled, role = Role.Switch) { onCheckedChange(!checked) }
             .padding(horizontal = Spacing.l, vertical = Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
@@ -432,8 +432,8 @@ fun VaultSettingsToggle(
             TranslucentIconWell(
                 icon = icon,
                 tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                size = 38.dp,
-                iconSize = 19.dp,
+                size = 40.dp,
+                iconSize = 20.dp,
             )
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -542,7 +542,7 @@ fun VaultHairlineDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(
         modifier = modifier,
         thickness = 1.dp,
-        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
+        color = MaterialTheme.colorScheme.outlineVariant,
     )
 }
 
@@ -580,7 +580,7 @@ fun FormScaffold(
                     },
                     actions = actions,
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.background,
+                        containerColor = MaterialTheme.colorScheme.surface,
                         titleContentColor = MaterialTheme.colorScheme.onBackground,
                         navigationIconContentColor = MaterialTheme.colorScheme.onBackground,
                     ),
@@ -617,7 +617,7 @@ private val LtrTextDirection = TextDirection.Ltr
 @Composable
 fun vaultFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
     focusedBorderColor = MaterialTheme.colorScheme.primary,
-    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
     focusedContainerColor = MaterialTheme.colorScheme.surface,
     unfocusedContainerColor = MaterialTheme.colorScheme.surface,
     focusedLabelColor = MaterialTheme.colorScheme.primary,

@@ -72,7 +72,7 @@ fun Modifier.auroraBackdrop(
         MaterialTheme.colorScheme.secondary,
         MaterialTheme.colorScheme.tertiary,
     )
-    val alpha = intensity ?: if (isDark) 0.26f else 0.16f
+    val alpha = intensity ?: if (isDark) 0.055f else 0.025f
     val transition = rememberInfiniteTransition(label = "aurora")
     val drift = transition.animateFloat(
         initialValue = 0f,
@@ -106,20 +106,20 @@ fun Modifier.auroraBackdrop(
 
 /** Fade + rise on first composition, delayed by [index] so sections cascade in. */
 @Composable
-fun Modifier.staggeredEntrance(index: Int, stepMillis: Int = 70): Modifier {
+fun Modifier.staggeredEntrance(index: Int, stepMillis: Int = 35): Modifier {
     val reduced = LocalReducedMotion.current
     val progress = remember { Animatable(if (reduced) 1f else 0f) }
     LaunchedEffect(Unit) {
         if (!reduced) {
             progress.animateTo(
                 1f,
-                tween(560, delayMillis = index * stepMillis, easing = VaultMotion.EaseEmphasized),
+                tween(240, delayMillis = index * stepMillis, easing = VaultMotion.EaseEmphasized),
             )
         }
     }
     return this.graphicsLayer {
         alpha = progress.value
-        translationY = (1f - progress.value) * 28.dp.toPx()
+        translationY = (1f - progress.value) * 10.dp.toPx()
     }
 }
 
@@ -178,9 +178,9 @@ fun SecurityRing(
     progress: Float,
     modifier: Modifier = Modifier,
     diameter: Dp = 92.dp,
-    strokeWidth: Dp = 9.dp,
+    strokeWidth: Dp = 7.dp,
     startColor: Color = MaterialTheme.colorScheme.primary,
-    endColor: Color = MaterialTheme.colorScheme.secondary,
+    endColor: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.outlineVariant,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
@@ -236,23 +236,23 @@ fun VaultHealthHeroCard(
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(26.dp)
+    val shape = Radii.l
     val scheme = MaterialTheme.colorScheme
     val shown = animatedCount(score)
     Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(Brush.linearGradient(listOf(scheme.primaryContainer, scheme.secondaryContainer)))
+            .background(Brush.linearGradient(listOf(scheme.surface, scheme.primaryContainer)))
             .border(
                 width = 1.dp,
                 brush = Brush.linearGradient(
-                    listOf(scheme.primary.copy(alpha = 0.55f), scheme.secondary.copy(alpha = 0.25f)),
+                    listOf(scheme.outlineVariant, scheme.outlineVariant),
                 ),
                 shape = shape,
             )
-            .auroraBackdrop(intensity = 0.22f)
-            .shineSweep(periodMillis = 5200, highlight = Color.White.copy(alpha = 0.10f)),
+            .auroraBackdrop(intensity = 0.025f)
+            .shineSweep(periodMillis = 5200, highlight = Color.White.copy(alpha = 0.015f)),
     ) {
         Row(
             modifier = Modifier
@@ -261,7 +261,7 @@ fun VaultHealthHeroCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.l),
         ) {
-            SecurityRing(progress = score / 100f, diameter = 96.dp) {
+            SecurityRing(progress = score / 100f, diameter = 84.dp) {
                 Text(
                     text = "$shown",
                     style = MaterialTheme.typography.headlineSmall.tabular(),
@@ -277,7 +277,7 @@ fun VaultHealthHeroCard(
                             .clip(CircleShape)
                             .background(if (statusIsGood) MaterialTheme.vaultx.success else MaterialTheme.vaultx.warning),
                     )
-                    Text(statusText, style = MaterialTheme.typography.bodySmall, color = scheme.onSurface)
+                    Text(statusText, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                 }
                 TextButton(onClick = onAction, contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)) {
                     Text(actionLabel, style = MaterialTheme.typography.labelLarge, color = scheme.primary)
