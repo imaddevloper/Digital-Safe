@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android system splash icon.
+    Transparent 288dp canvas with the dedicated system splash mark centered.
+    The original app mark remains unchanged for the in-app splash screen.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="288dp" android:height="288dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+        </shape>
+    </item>
+    <item android:width="95dp" android:height="95dp" android:gravity="center">
+        <bitmap android:src="@drawable/ic_system_splash_mark" android:gravity="fill" />
+    </item>
+</layer-list>
