@@ -69,6 +69,7 @@
     <string name="home_total">الحسابات المحفوظة: %1$d</string>
     <string name="home_favorites">المفضلة: %1$d</string>
     <string name="home_notes_count">الملاحظات الآمنة: %1$d</string>
+    <string name="home_health_title">سلامة الخزنة</string>
     <string name="home_security_clean">حالة الأمان: لا توجد مشكلات</string>
     <string name="home_security_issues">حالة الأمان: %1$d عناصر تحتاج إلى مراجعة</string>
     <string name="home_empty_title">خزنتك جاهزة.</string>
@@ -176,6 +177,8 @@
     <string name="settings_backup_section">النسخ الاحتياطي</string>
     <string name="settings_data_section">البيانات</string>
     <string name="theme_title">السمة</string>
+    <string name="dynamic_color_title">استخدام ألوان الخلفية</string>
+    <string name="dynamic_color_note">ألوان Material You المستمدة من خلفية الشاشة بدلاً من ألوان Digital Safe. معطّل افتراضياً.</string>
     <string name="theme_system">النظام</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
@@ -282,4 +285,61 @@
     <string name="restore_set_new_master">عيّن كلمة مرور رئيسية لهذا الجهاز</string>
     <string name="restore_finish_button">استعادة وفتح الخزنة</string>
     <string name="done">تم</string>
+
+    <!-- Redesign & Biometric UI additions -->
+    <string name="app_tagline">خزنة كلمات مرور محلية خاصة</string>
+    <string name="splash_loading">جارٍ تجهيز الخزنة المشفّرة…</string>
+    <string name="onboarding_step_of">الخطوة %1$d من %2$d</string>
+    <string name="unlock_subtitle">أدخل كلمة المرور الرئيسية للوصول إلى خزنتك المحلية المشفّرة.</string>
+    <string name="unlock_action">فتح</string>
+    <string name="biometric_lockout">محاولات قياسات حيوية كثيرة. انتظر قليلًا أو استخدم كلمة المرور الرئيسية.</string>
+    <string name="biometric_lockout_permanent">تم قفل الفتح بالقياسات الحيوية مؤقتًا من النظام. افتح بكلمة المرور الرئيسية.</string>
+    <string name="biometric_open_settings">إعدادات أمان الجهاز</string>
+    <string name="biometric_status_enabled">مفعّل (قياسات حيوية قوية)</string>
+    <string name="biometric_status_disabled">متوقف</string>
+    <string name="home_vault_status_ready">الخزنة المحلية مشفّرة</string>
+    <string name="home_vault_offline_badge">دون اتصال</string>
+    <string name="home_quick_actions">إجراءات سريعة</string>
+    <string name="home_metric_logins">الحسابات</string>
+    <string name="home_metric_notes">الملاحظات</string>
+    <string name="home_metric_favorites">المفضلة</string>
+    <string name="home_view_all">عرض الكل</string>
+    <string name="vault_empty_body">أضف أول حساب أو ملاحظة آمنة لحفظها بأمان في خزنتك المحلية المشفّرة.</string>
+    <string name="notes_empty_body">احفظ رموز الاسترداد أو بيانات الشبكة أو الملاحظات الخاصة مشفّرة على هذا الجهاز.</string>
+    <string name="editor_section_identity">الهوية وبيانات الدخول</string>
+    <string name="editor_section_details">التفاصيل والتنظيم</string>
+    <string name="editor_discard_title">تجاهل التغييرات غير المحفوظة؟</string>
+    <string name="editor_discard_body">لم يتم حفظ تعديلاتك بعد.</string>
+    <string name="discard">تجاهل</string>
+    <string name="keep_editing">متابعة التعديل</string>
+    <string name="saved_confirmation">تم الحفظ في الخزنة</string>
+    <string name="generator_subtitle">تُنشأ كلمات المرور محليًا ولا تُحفظ تلقائيًا.</string>
+    <string name="generator_options">خيارات الأحرف</string>
+    <string name="generator_copied">تم النسخ</string>
+    <string name="generator_characters">%1$d حرفًا</string>
+    <string name="security_overview_clean">لم يتم رصد مشكلات محليًا</string>
+    <string name="security_overview_clean_body">جميع الحسابات المحفوظة تجتاز فحوصات القوة والتكرار والعمر محليًا. احتفظ بنسخة احتياطية حديثة دون اتصال.</string>
+    <string name="security_overview_issues_body">راجع الملاحظات أدناه لتقوية خزنتك. جميع الفحوصات تتم على هذا الجهاز فقط.</string>
+    <string name="security_empty_title">لا يوجد ما يُفحص بعد</string>
+    <string name="security_empty_body">أضف حسابات إلى خزنتك لإجراء فحوصات محلية لكلمات المرور الضعيفة أو المكررة أو القديمة.</string>
+    <string name="audit_weak_desc">كلمات المرور القصيرة أو المتوقعة أسهل في التخمين.</string>
+    <string name="audit_reused_desc">استخدام كلمة مرور واحدة في عدة مواقع يزيد الخطر عند تسرب أحدها.</string>
+    <string name="audit_old_desc">يُفضَّل تحديث كلمات المرور التي لم تتغير منذ أكثر من 180 يومًا.</string>
+    <string name="audit_empty_desc">هذه العناصر لا تحتوي على كلمة مرور محفوظة بعد.</string>
+    <string name="audit_missing_details_desc">أضف اسم مستخدم أو بريدًا أو موقعًا لتسهيل التعرّف على هذا الحساب.</string>
+    <string name="backup_status_section">حالة النسخ الاحتياطي</string>
+    <string name="backup_manual_section">نسخة احتياطية يدوية</string>
+    <string name="backup_restore_section">الاستعادة</string>
+    <string name="categories_builtin_desc">تنظم الفئات الأساسية حساباتك وملاحظاتك تلقائيًا.</string>
+    <string name="move_up">تحريك للأعلى</string>
+    <string name="move_down">تحريك للأسفل</string>
+
+    <!-- Settings shortcuts & typing quick-fill -->
+    <string name="settings_shortcuts">اختصارات سريعة</string>
+    <string name="shortcut_lock">قفل</string>
+    <string name="shortcut_backup">نسخ احتياطي</string>
+    <string name="shortcut_password">كلمة المرور</string>
+    <string name="shortcut_trash">المحذوفات</string>
+    <string name="settings_danger_zone">منطقة الخطر</string>
+    <string name="typing_use_email">استخدم البريد</string>
 </resources>

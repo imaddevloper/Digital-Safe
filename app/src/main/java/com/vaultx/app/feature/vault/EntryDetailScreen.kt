@@ -3,27 +3,28 @@ package com.vaultx.app.feature.vault
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vaultx.app.R
 import com.vaultx.app.app.VaultXApplication
 import com.vaultx.app.core.clipboard.ClipboardHelper
-import com.vaultx.app.core.design.FormScaffold
-import com.vaultx.app.core.design.Spacing
-import com.vaultx.app.core.design.vaultx
+import com.vaultx.app.core.design.*
 import com.vaultx.app.core.security.UrlValidator
 import com.vaultx.app.core.storage.AppSettings
 import kotlinx.coroutines.delay
@@ -42,9 +43,12 @@ fun EntryDetailScreen(vm: VaultViewModel, entryId: String, onEdit: () -> Unit, o
     val scope = rememberCoroutineScope()
     var revealed by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var copiedBanner by remember { mutableStateOf<String?>(null) }
 
-    // Re-hide after a short interval (spec 34.2); leaving the screen drops this state anyway.
+    // Re-hide after 30 seconds; leaving the screen drops this state anyway.
     LaunchedEffect(revealed) { if (revealed) { delay(30_000); revealed = false } }
+    LaunchedEffect(copiedBanner) { if (copiedBanner != null) { delay(2_200); copiedBanner = null } }
+
     if (entry == null) {
         LaunchedEffect(Unit) { onBack() }
         return
@@ -53,7 +57,7 @@ fun EntryDetailScreen(vm: VaultViewModel, entryId: String, onEdit: () -> Unit, o
     fun copy(value: String, labelRes: Int, markUsed: Boolean = false) {
         val clearMs = settings.clipboardClearSeconds * 1000L
         ClipboardHelper.copySensitive(context, value, clearMs)
-        Toast.makeText(context, context.getString(R.string.copied, context.getString(labelRes)), Toast.LENGTH_SHORT).show()
+        copiedBanner = context.getString(R.string.copied, context.getString(labelRes))
         if (markUsed) scope.launch { vm.markUsed(entry.id) }
     }
 
@@ -74,72 +78,162 @@ fun EntryDetailScreen(vm: VaultViewModel, entryId: String, onEdit: () -> Unit, o
         }
     }
 
-    FormScaffold(entry.title, onBack = onBack, inShell = true) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                categoryDisplayName(entry.categoryId, customCategories),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
+    FormScaffold(
+        title = entry.title,
+        onBack = onBack,
+        inShell = true,
+        actions = {
             IconButton(onClick = { scope.launch { vm.setFavorite(entry.id, !entry.isFavorite) } }) {
                 Icon(
-                    if (entry.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
+                    imageVector = if (entry.isFavorite) VaultIcons.FavoriteFilled else VaultIcons.Favorite,
                     contentDescription = stringResource(R.string.favorite_toggle),
                     tint = if (entry.isFavorite) MaterialTheme.vaultx.favorite else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        }
-        if (entry.username.isNotEmpty()) FieldRow(R.string.username, entry.username, onCopy = { copy(entry.username, R.string.username) })
-        if (entry.email.isNotEmpty()) FieldRow(R.string.email, entry.email, onCopy = { copy(entry.email, R.string.email) })
-        if (entry.password.isNotEmpty()) {
-            FieldRow(
-                R.string.password,
-                if (revealed) entry.password else "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
-                onCopy = { copy(entry.password, R.string.password, markUsed = true) },
-                secret = true,
-                extra = { TextButton(onClick = { revealed = !revealed }) { Text(stringResource(if (revealed) R.string.hide else R.string.show)) } },
-            )
-        }
-        if (entry.websiteUrl.isNotEmpty()) {
-            FieldRow(
-                R.string.website,
-                entry.websiteUrl,
-                onCopy = { copy(entry.websiteUrl, R.string.website) },
-                extra = {
-                    if (UrlValidator.safeBrowserUriString(entry.websiteUrl) != null) {
-                        TextButton(onClick = { openWebsite(entry.websiteUrl) }) { Text(stringResource(R.string.open_url)) }
+        },
+    ) {
+        // Identity Header
+        VaultSurfaceCard(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.padding(Spacing.l),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            ) {
+                ServiceBadge(
+                    title = entry.title,
+                    serviceName = entry.serviceName,
+                    websiteUrl = entry.websiteUrl,
+                    size = 52.dp,
+                )
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    Text(entry.title, style = MaterialTheme.typography.titleLarge)
+                    Surface(shape = Radii.xs, color = MaterialTheme.colorScheme.surfaceVariant) {
+                        Text(
+                            text = categoryDisplayName(entry.categoryId, customCategories),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = Spacing.s, vertical = 3.dp),
+                        )
                     }
-                },
-            )
+                }
+            }
         }
-        if (entry.tags.isNotEmpty()) {
-            FieldRow(R.string.tags_label, entry.tags.joinToString(", "), ltr = false)
+
+        AnimatedVisibility(visible = copiedBanner != null, enter = fadeIn(), exit = fadeOut()) {
+            VaultSurfaceCard(
+                modifier = Modifier.fillMaxWidth(),
+                containerColor = MaterialTheme.vaultx.successContainer,
+                borderColor = MaterialTheme.vaultx.success.copy(alpha = 0.4f),
+            ) {
+                Row(
+                    Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                ) {
+                    Icon(VaultIcons.Check, contentDescription = null, tint = MaterialTheme.vaultx.success, modifier = Modifier.size(18.dp))
+                    Text(copiedBanner.orEmpty(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.vaultx.success)
+                }
+            }
         }
-        if (entry.notes.isNotEmpty()) FieldRow(R.string.notes, entry.notes, ltr = false)
+
+        // Credentials Group
+        val hasPrimaryFields = entry.username.isNotEmpty() || entry.email.isNotEmpty() ||
+            entry.password.isNotEmpty() || entry.websiteUrl.isNotEmpty()
+
+        if (hasPrimaryFields) {
+            VaultSurfaceCard(Modifier.fillMaxWidth()) {
+                var needsDivider = false
+                if (entry.username.isNotEmpty()) {
+                    FieldRow(R.string.username, entry.username, onCopy = { copy(entry.username, R.string.username) })
+                    needsDivider = true
+                }
+                if (entry.email.isNotEmpty()) {
+                    if (needsDivider) VaultHairlineDivider()
+                    FieldRow(R.string.email, entry.email, onCopy = { copy(entry.email, R.string.email) })
+                    needsDivider = true
+                }
+                if (entry.password.isNotEmpty()) {
+                    if (needsDivider) VaultHairlineDivider()
+                    FieldRow(
+                        labelRes = R.string.password,
+                        value = if (revealed) entry.password else "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
+                        onCopy = { copy(entry.password, R.string.password, markUsed = true) },
+                        secret = true,
+                        monospace = revealed,
+                        extra = {
+                            IconButton(onClick = { revealed = !revealed }) {
+                                Icon(
+                                    imageVector = if (revealed) VaultIcons.EyeOff else VaultIcons.Eye,
+                                    contentDescription = stringResource(if (revealed) R.string.hide else R.string.show),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        },
+                    )
+                    needsDivider = true
+                }
+                if (entry.websiteUrl.isNotEmpty()) {
+                    if (needsDivider) VaultHairlineDivider()
+                    FieldRow(
+                        labelRes = R.string.website,
+                        value = entry.websiteUrl,
+                        onCopy = { copy(entry.websiteUrl, R.string.website) },
+                        extra = {
+                            if (UrlValidator.safeBrowserUriString(entry.websiteUrl) != null) {
+                                IconButton(onClick = { openWebsite(entry.websiteUrl) }) {
+                                    Icon(
+                                        VaultIcons.OpenInNew,
+                                        contentDescription = stringResource(R.string.open_url),
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
+                        },
+                    )
+                }
+            }
+        }
+
+        // Secondary Group (Tags & Notes)
+        if (entry.tags.isNotEmpty() || entry.notes.isNotEmpty()) {
+            VaultSurfaceCard(Modifier.fillMaxWidth()) {
+                if (entry.tags.isNotEmpty()) {
+                    FieldRow(R.string.tags_label, entry.tags.joinToString(", "), ltr = false)
+                    if (entry.notes.isNotEmpty()) VaultHairlineDivider()
+                }
+                if (entry.notes.isNotEmpty()) {
+                    FieldRow(R.string.notes, entry.notes, ltr = false)
+                }
+            }
+        }
 
         val df = remember { DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT) }
         Text(
             stringResource(R.string.entry_timestamps, df.format(Date(entry.createdAt)), df.format(Date(entry.updatedAt))),
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmall.tabular(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            Button(onClick = onEdit, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.edit)) }
-            OutlinedButton(
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m), modifier = Modifier.fillMaxWidth()) {
+            VaultPrimaryButton(
+                text = stringResource(R.string.edit),
+                onClick = onEdit,
+                modifier = Modifier.weight(1f),
+                icon = VaultIcons.Edit,
+            )
+            VaultDestructiveButton(
+                text = stringResource(R.string.delete),
                 onClick = { confirmDelete = true },
                 modifier = Modifier.weight(1f),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-            ) {
-                Text(stringResource(R.string.delete))
-            }
+                icon = VaultIcons.Trash,
+            )
         }
     }
 
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
+            containerColor = MaterialTheme.vaultx.surfaceElevated,
             title = { Text(stringResource(R.string.delete_title)) },
             text = { Text(stringResource(R.string.delete_soft_body)) },
             confirmButton = {
@@ -164,22 +258,36 @@ private fun FieldRow(
     onCopy: (() -> Unit)? = null,
     ltr: Boolean = true,
     secret: Boolean = false,
+    monospace: Boolean = false,
     extra: @Composable () -> Unit = {},
 ) {
     val label = stringResource(labelRes)
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
-        Row(Modifier.padding(Spacing.m), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                // A revealed password is never announced by TalkBack (spec 34.2): semantics expose only the label.
-                Text(
-                    value,
-                    style = MaterialTheme.typography.bodyLarge.merge(if (ltr) TextStyle(textDirection = TextDirection.Ltr) else TextStyle()),
-                    modifier = if (secret) Modifier.clearAndSetSemantics { contentDescription = label } else Modifier,
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Spacing.l, vertical = Spacing.m),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Revealed passwords are never announced by TalkBack: semantics expose only the label.
+            val baseStyle = if (monospace) MaterialTheme.typography.bodyLarge.copy(fontFamily = MonoFont) else MaterialTheme.typography.bodyLarge
+            Text(
+                text = value,
+                style = baseStyle.merge(if (ltr) TextStyle(textDirection = TextDirection.Ltr) else TextStyle()),
+                modifier = if (secret) Modifier.clearAndSetSemantics { contentDescription = label } else Modifier,
+            )
+        }
+        extra()
+        if (onCopy != null) {
+            IconButton(onClick = onCopy) {
+                Icon(
+                    VaultIcons.Copy,
+                    contentDescription = stringResource(R.string.copy),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
                 )
             }
-            extra()
-            if (onCopy != null) TextButton(onClick = onCopy) { Text(stringResource(R.string.copy)) }
         }
     }
 }

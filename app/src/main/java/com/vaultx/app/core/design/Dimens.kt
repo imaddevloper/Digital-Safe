@@ -4,17 +4,39 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.unit.dp
 
-/** 4dp-based scale (spec 23.1). */
+/** 4dp-based spacing scale for consistent layout rhythm. */
 object Spacing {
-    val xs = 4.dp; val s = 8.dp; val m = 12.dp; val l = 16.dp
-    val xl = 20.dp; val xxl = 24.dp; val xxxl = 32.dp
+    val xxs = 2.dp
+    val xs = 4.dp
+    val s = 8.dp
+    val m = 12.dp
+    val l = 16.dp
+    val xl = 20.dp
+    val xxl = 24.dp
+    val xxxl = 32.dp
 }
 
-/** Spec 23.2: controls 12, inputs 14, cards 20, sheets 24. */
+/** Consistent corner radii across Digital Safe components. */
+object Radii {
+    val xs = RoundedCornerShape(8.dp)
+    val s = RoundedCornerShape(12.dp)
+    val m = RoundedCornerShape(16.dp)
+    val l = RoundedCornerShape(20.dp)
+    val xl = RoundedCornerShape(24.dp)
+    val full = RoundedCornerShape(50)
+}
+
+object Dimens {
+    val ButtonHeight = 52.dp
+    val MinTouchTarget = 48.dp
+    val IconWellSize = 44.dp
+    val MaxContentWidth = 580.dp
+}
+
 internal val VaultXShapes = Shapes(
-    extraSmall = RoundedCornerShape(10.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(24.dp),
+    extraSmall = Radii.xs,
+    small = Radii.s,
+    medium = Radii.m,
+    large = Radii.l,
+    extraLarge = Radii.xl,
 )

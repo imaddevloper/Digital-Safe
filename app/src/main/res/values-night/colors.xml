@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="splash_background">#0E171B</color>
+    <color name="splash_background">#0B1020</color>
     <color name="ic_launcher_background">#FFFFFF</color>
+    <color name="splash_text_primary">#E9EEF9</color>
+    <color name="splash_text_secondary">#B2BED2</color>
+    <color name="splash_progress">#8AA8FF</color>
+    <color name="splash_progress_track">#263752</color>
 </resources>

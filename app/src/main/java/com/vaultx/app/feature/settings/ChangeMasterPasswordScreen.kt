@@ -1,5 +1,6 @@
 package com.vaultx.app.feature.settings
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,7 +19,7 @@ import com.vaultx.app.domain.usecase.PasswordIssue
 import com.vaultx.app.domain.usecase.PasswordPolicy
 import kotlinx.coroutines.launch
 
-/** Change Master Password (spec 10.5, 42.2): verifies current password, re-wraps DEK with fresh salt, rolls back on error. */
+/** Change Master Password: verifies current password, re-wraps DEK with fresh salt, rolls back on error. */
 @Composable
 fun ChangeMasterPasswordScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -70,67 +71,89 @@ fun ChangeMasterPasswordScreen(onBack: () -> Unit) {
 
     FormScaffold(stringResource(R.string.change_master_password), onBack = if (busy) null else onBack, inShell = true) {
         if (succeeded) {
-            Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    Text(stringResource(R.string.change_password_success), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                    TextButton(onClick = onBack) { Text(stringResource(R.string.done)) }
+            VaultSurfaceCard(
+                Modifier.fillMaxWidth(),
+                containerColor = MaterialTheme.vaultx.successContainer,
+                borderColor = MaterialTheme.vaultx.success.copy(alpha = 0.4f),
+            ) {
+                Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                        TranslucentIconWell(icon = VaultIcons.Check, tint = MaterialTheme.vaultx.success, size = 40.dp, iconSize = 20.dp)
+                        Text(stringResource(R.string.change_password_success), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.vaultx.success)
+                    }
+                    VaultPrimaryButton(text = stringResource(R.string.done), onClick = onBack, modifier = Modifier.fillMaxWidth())
                 }
             }
             return@FormScaffold
         }
 
-        Text(stringResource(R.string.change_password_explain), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-        SecretField(
-            currentPw,
-            { currentPw = it; errorRes = null },
-            stringResource(R.string.current_master_password),
-            enabled = !busy,
+        Text(
+            stringResource(R.string.change_password_explain),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        val strength = remember(newPw) { PasswordStrength.estimate(newPw) }
-        val pwError = when (newIssue) {
-            PasswordIssue.EMPTY -> stringResource(R.string.error_password_empty)
-            PasswordIssue.TOO_SHORT -> stringResource(R.string.error_password_short)
-            null -> null
-        }
-        val hint = if (pwError == null && newPw.isNotEmpty() && !PasswordPolicy.meetsRecommendedLength(newPw)) {
-            stringResource(R.string.hint_password_recommend)
-        } else null
+        VaultSurfaceCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                SecretField(
+                    currentPw,
+                    { currentPw = it; errorRes = null },
+                    stringResource(R.string.current_master_password),
+                    enabled = !busy,
+                )
 
-        SecretField(
-            newPw,
-            { newPw = it; newIssue = null },
-            stringResource(R.string.new_master_password),
-            enabled = !busy,
-            error = pwError,
-            hint = hint,
-        )
-        if (newPw.isNotEmpty()) StrengthMeter(strength)
+                val strength = remember(newPw) { PasswordStrength.estimate(newPw) }
+                val pwError = when (newIssue) {
+                    PasswordIssue.EMPTY -> stringResource(R.string.error_password_empty)
+                    PasswordIssue.TOO_SHORT -> stringResource(R.string.error_password_short)
+                    null -> null
+                }
+                val hint = if (pwError == null && newPw.isNotEmpty() && !PasswordPolicy.meetsRecommendedLength(newPw)) {
+                    stringResource(R.string.hint_password_recommend)
+                } else null
 
-        SecretField(
-            confirmPw,
-            { confirmPw = it; mismatch = false },
-            stringResource(R.string.confirm_master_password),
-            enabled = !busy,
-            imeAction = ImeAction.Done,
-            onDone = ::submit,
-            error = if (mismatch) stringResource(R.string.error_password_mismatch) else null,
-        )
+                SecretField(
+                    newPw,
+                    { newPw = it; newIssue = null },
+                    stringResource(R.string.new_master_password),
+                    enabled = !busy,
+                    error = pwError,
+                    hint = hint,
+                )
+                AnimatedVisibility(visible = newPw.isNotEmpty()) {
+                    StrengthMeter(strength)
+                }
 
-        errorRes?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+                SecretField(
+                    confirmPw,
+                    { confirmPw = it; mismatch = false },
+                    stringResource(R.string.confirm_master_password),
+                    enabled = !busy,
+                    imeAction = ImeAction.Done,
+                    onDone = ::submit,
+                    error = if (mismatch) stringResource(R.string.error_password_mismatch) else null,
+                )
 
-        if (busy) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
-                Text(stringResource(R.string.stage_deriving))
+                errorRes?.let {
+                    Text(stringResource(it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                }
+
+                if (busy) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.5.dp)
+                        Text(stringResource(R.string.stage_deriving), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
         }
 
-        Button(
+        VaultPrimaryButton(
+            text = stringResource(R.string.save),
             onClick = ::submit,
             enabled = !busy,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-        ) { Text(stringResource(R.string.save)) }
+            loading = busy,
+            modifier = Modifier.fillMaxWidth(),
+            icon = VaultIcons.Key,
+        )
     }
 }

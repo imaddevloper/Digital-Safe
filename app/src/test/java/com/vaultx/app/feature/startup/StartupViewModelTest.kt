@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -23,8 +24,8 @@ class StartupViewModelTest {
     @Before fun setUp() = Dispatchers.setMain(dispatcher)
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun vm(repo: VaultSetupRepository, timeout: Long = 1_000) =
-        StartupViewModel(repo, io = dispatcher, timeoutMillis = timeout)
+    private fun vm(repo: VaultSetupRepository, timeout: Long = 1_000, minPresentation: Long = 0) =
+        StartupViewModel(repo, io = dispatcher, timeoutMillis = timeout, minPresentationMillis = minPresentation)
 
     @Test fun noVault_routesToWelcome() = runTest(dispatcher) {
         val vm = vm(object : VaultSetupRepository { override fun readStatus() = SetupStatus.NONE })
@@ -54,5 +55,13 @@ class StartupViewModelTest {
         fail = false
         vm.load(); advanceUntilIdle()
         assertEquals(StartupState.NoVault, vm.state.value)
+    }
+
+    @Test fun presentation_staysIncompleteUntilMinimumElapsed_thenCompletes() = runTest(dispatcher) {
+        val vm = vm(object : VaultSetupRepository { override fun readStatus() = SetupStatus.NONE }, minPresentation = 4_500)
+        advanceTimeBy(4_000)
+        assertEquals(false, vm.presentationComplete.value)
+        advanceTimeBy(600)
+        assertEquals(true, vm.presentationComplete.value)
     }
 }

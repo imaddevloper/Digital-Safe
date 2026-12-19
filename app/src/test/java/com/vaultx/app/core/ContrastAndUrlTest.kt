@@ -26,22 +26,69 @@ class ContrastAndUrlTest {
         return (hi + 0.05) / (lo + 0.05)
     }
 
-    @Test fun lightAndDarkThemesMeetWcagAaContrast() {
-        // Light palette from Color.kt
-        assertTrue(contrast(0xFFFFFF, 0x087F73) >= 4.5) // onPrimary on primary
-        assertTrue(contrast(0x17232B, 0xF6F8FA) >= 4.5) // onBackground on background
-        assertTrue(contrast(0x17232B, 0xFFFFFF) >= 4.5) // onSurface on surface
-        assertTrue(contrast(0x52616B, 0xFFFFFF) >= 4.5) // onSurfaceVariant on surface
-        assertTrue(contrast(0x17232B, 0xD8F2EC) >= 4.5) // onPrimaryContainer on primaryContainer
-        assertTrue(contrast(0xFFFFFF, 0xB42332) >= 4.5) // onError on error
+    private fun assertAa(fg: Int, bg: Int, label: String) =
+        assertTrue("$label contrast=${contrast(fg, bg)}", contrast(fg, bg) >= 4.5)
 
-        // Dark palette from Color.kt
-        assertTrue(contrast(0x06231F, 0x55C6B2) >= 4.5) // onPrimary on primary
-        assertTrue(contrast(0xE7F0F2, 0x0E171B) >= 4.5) // onBackground on background
-        assertTrue(contrast(0xE7F0F2, 0x152329) >= 4.5) // onSurface on surface
-        assertTrue(contrast(0xB3C3C9, 0x152329) >= 4.5) // onSurfaceVariant on surface
-        assertTrue(contrast(0xE7F0F2, 0x16483F) >= 4.5) // onPrimaryContainer on primaryContainer
-        assertTrue(contrast(0x06231F, 0xFF7B83) >= 4.5) // onError on error
+    @Test fun lightAndDarkThemesMeetWcagAaContrast() {
+        // Light (quiet navy palette, VaultPalette)
+        val l = listOf(
+            Triple(0x182638, 0xF5F7FA, "onBackground/background"),
+            Triple(0x1E2D40, 0xFFFFFF, "onSurface/surface"),
+            Triple(0x1E2D40, 0xEDF1F6, "onSurface/surfaceContainer"),
+            Triple(0x1E2D40, 0xE3EAF2, "onSurface/surfaceHighest"),
+            Triple(0x526176, 0xF5F7FA, "onSurfaceVariant/background"),
+            Triple(0x526176, 0xFFFFFF, "onSurfaceVariant/surface"),
+            Triple(0x526176, 0xEDF1F6, "onSurfaceVariant/surfaceContainer"),
+            Triple(0x526176, 0xE3EAF2, "onSurfaceVariant/surfaceHighest"),
+            Triple(0xFFFFFF, 0x23446C, "onPrimary/primary"),
+            Triple(0x23446C, 0xF5F7FA, "primary/background"),
+            Triple(0x23446C, 0xEDF1F6, "primary/surfaceContainer"),
+            Triple(0x183452, 0xE4EDF8, "onPrimaryContainer/primaryContainer"),
+            Triple(0x23446C, 0xE4EDF8, "primary/primaryContainer"),
+            Triple(0xFFFFFF, 0x376578, "onSecondary/secondary"),
+            Triple(0x376578, 0xFFFFFF, "secondary/surface"),
+            Triple(0x244551, 0xE5EFF3, "onSecondaryContainer/secondaryContainer"),
+            Triple(0x376578, 0xE5EFF3, "secondary/secondaryContainer"),
+            Triple(0xFFFFFF, 0x526681, "onTertiary/tertiary"),
+            Triple(0x2C3E56, 0xE9EDF4, "onTertiaryContainer/tertiaryContainer"),
+            Triple(0xFFFFFF, 0xB32635, "onError/error"),
+            Triple(0xB32635, 0xFFFFFF, "error/surface"),
+            Triple(0x237A52, 0xFFFFFF, "success/surface"),
+            Triple(0x237A52, 0xDDF3E7, "success/successContainer"),
+            Triple(0x8A5A0A, 0xFFFFFF, "warning/surface"),
+            Triple(0x8A5A0A, 0xFAEDD6, "warning/warningContainer"),
+        )
+        // Dark
+        val d = listOf(
+            Triple(0xEDF2F8, 0x0F1724, "onBackground/background"),
+            Triple(0xE6EDF6, 0x162132, "onSurface/surface"),
+            Triple(0xE6EDF6, 0x1C293C, "onSurface/surfaceContainer"),
+            Triple(0xE6EDF6, 0x233248, "onSurface/surfaceElevated"),
+            Triple(0xE6EDF6, 0x2B3D54, "onSurface/surfaceHighest"),
+            Triple(0xB8C5D6, 0x0F1724, "onSurfaceVariant/background"),
+            Triple(0xB8C5D6, 0x162132, "onSurfaceVariant/surface"),
+            Triple(0xB8C5D6, 0x1C293C, "onSurfaceVariant/surfaceContainer"),
+            Triple(0xB8C5D6, 0x233248, "onSurfaceVariant/surfaceElevated"),
+            Triple(0xB8C5D6, 0x2B3D54, "onSurfaceVariant/surfaceHighest"),
+            Triple(0x15283D, 0xA9C7EA, "onPrimary/primary"),
+            Triple(0xA9C7EA, 0x0F1724, "primary/background"),
+            Triple(0xA9C7EA, 0x162132, "primary/surface"),
+            Triple(0xE4EDF8, 0x263E5C, "onPrimaryContainer/primaryContainer"),
+            Triple(0xA9C7EA, 0x263E5C, "primary/primaryContainer"),
+            Triple(0x172D36, 0x9FC8D5, "onSecondary/secondary"),
+            Triple(0x9FC8D5, 0x162132, "secondary/surface"),
+            Triple(0xDFEFF4, 0x253E4B, "onSecondaryContainer/secondaryContainer"),
+            Triple(0x9FC8D5, 0x253E4B, "secondary/secondaryContainer"),
+            Triple(0x22334B, 0xB9C9DF, "onTertiary/tertiary"),
+            Triple(0xE9EDF4, 0x303F55, "onTertiaryContainer/tertiaryContainer"),
+            Triple(0x3B0A10, 0xFF8A93, "onError/error"),
+            Triple(0xFF8A93, 0x162132, "error/surface"),
+            Triple(0x65C99A, 0x162132, "success/surface"),
+            Triple(0xF2C477, 0x162132, "warning/surface"),
+        )
+        (l.map { "light " + it.third to it } + d.map { "dark " + it.third to it }).forEach { (name, t) ->
+            assertAa(t.first, t.second, name)
+        }
     }
 
     @Test fun urlValidator_allowsHttpHttps_blocksUnsafeSchemes() {

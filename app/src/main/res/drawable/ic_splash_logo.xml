@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  System splash icon. Mirrors the in-app splash badge exactly (132dp white rounded square, mark inset ~14%)
+  so the handoff from the OS splash to SplashLoadingScreen is visually seamless. The 288dp transparent
+  canvas is the size the Android 12+ splash expects; the badge stays inside the 192dp safe circle.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="288dp" android:height="288dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+        </shape>
+    </item>
+    <item android:width="132dp" android:height="132dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFF" />
+            <corners android:radius="37dp" />
+        </shape>
+    </item>
+    <item android:width="95dp" android:height="95dp" android:gravity="center">
+        <bitmap android:src="@drawable/ic_vaultx_mark" android:gravity="fill" />
+    </item>
+</layer-list>

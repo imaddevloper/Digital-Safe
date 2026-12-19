@@ -69,6 +69,7 @@
     <string name="home_total">Saved logins: %1$d</string>
     <string name="home_favorites">Favorites: %1$d</string>
     <string name="home_notes_count">Secure notes: %1$d</string>
+    <string name="home_health_title">Vault health</string>
     <string name="home_security_clean">Security status: No issues detected</string>
     <string name="home_security_issues">Security status: %1$d items need attention</string>
     <string name="home_empty_title">Your vault is ready.</string>
@@ -176,6 +177,8 @@
     <string name="settings_backup_section">Backup</string>
     <string name="settings_data_section">Data</string>
     <string name="theme_title">Theme</string>
+    <string name="dynamic_color_title">Use wallpaper colors</string>
+    <string name="dynamic_color_note">Material You colors from your wallpaper instead of the Digital Safe palette. Off by default.</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
@@ -282,4 +285,61 @@
     <string name="restore_set_new_master">Set a Master Password for this device</string>
     <string name="restore_finish_button">Restore and Open Vault</string>
     <string name="done">Done</string>
+
+    <!-- Redesign & Biometric UI additions -->
+    <string name="app_tagline">Private Local Password Vault</string>
+    <string name="splash_loading">Preparing encrypted vault…</string>
+    <string name="onboarding_step_of">Step %1$d of %2$d</string>
+    <string name="unlock_subtitle">Enter your Master Password to access your local encrypted vault.</string>
+    <string name="unlock_action">Unlock</string>
+    <string name="biometric_lockout">Too many biometric attempts. Wait a moment or use your Master Password.</string>
+    <string name="biometric_lockout_permanent">Biometric unlock is locked by Android. Unlock with your Master Password.</string>
+    <string name="biometric_open_settings">Device security settings</string>
+    <string name="biometric_status_enabled">Enabled (Strong Biometrics)</string>
+    <string name="biometric_status_disabled">Off</string>
+    <string name="home_vault_status_ready">Local vault encrypted</string>
+    <string name="home_vault_offline_badge">Offline</string>
+    <string name="home_quick_actions">Quick actions</string>
+    <string name="home_metric_logins">Logins</string>
+    <string name="home_metric_notes">Notes</string>
+    <string name="home_metric_favorites">Favorites</string>
+    <string name="home_view_all">View all</string>
+    <string name="vault_empty_body">Add your first login or secure note to store it safely in your local encrypted vault.</string>
+    <string name="notes_empty_body">Keep recovery keys, Wi-Fi codes, or private notes encrypted on this device.</string>
+    <string name="editor_section_identity">Identity &amp; Credentials</string>
+    <string name="editor_section_details">Details &amp; Organization</string>
+    <string name="editor_discard_title">Discard unsaved changes?</string>
+    <string name="editor_discard_body">Your changes have not been saved yet.</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <string name="saved_confirmation">Saved to vault</string>
+    <string name="generator_subtitle">Passwords are generated locally and never saved automatically.</string>
+    <string name="generator_options">Character options</string>
+    <string name="generator_copied">Copied</string>
+    <string name="generator_characters">%1$d chars</string>
+    <string name="security_overview_clean">No local issues detected</string>
+    <string name="security_overview_clean_body">All saved logins pass local strength, reuse, and age checks. Keep an up-to-date offline backup.</string>
+    <string name="security_overview_issues_body">Review the findings below to strengthen your vault. All checks run strictly on this device.</string>
+    <string name="security_empty_title">Nothing to audit yet</string>
+    <string name="security_empty_body">Add logins to your vault to run local checks for weak, reused, or aging passwords.</string>
+    <string name="audit_weak_desc">Short or predictable passwords are easier to guess.</string>
+    <string name="audit_reused_desc">Using one password across multiple sites increases risk if one is exposed.</string>
+    <string name="audit_old_desc">Consider updating passwords that have not changed in over 180 days.</string>
+    <string name="audit_empty_desc">These entries do not have a saved password yet.</string>
+    <string name="audit_missing_details_desc">Add a username, email, or website so this login is easier to identify.</string>
+    <string name="backup_status_section">Backup Status</string>
+    <string name="backup_manual_section">Manual Backup</string>
+    <string name="backup_restore_section">Restore</string>
+    <string name="categories_builtin_desc">Built-in categories organize your logins and notes automatically.</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+
+    <!-- Settings shortcuts & typing quick-fill -->
+    <string name="settings_shortcuts">Shortcuts</string>
+    <string name="shortcut_lock">Lock</string>
+    <string name="shortcut_backup">Backup</string>
+    <string name="shortcut_password">Password</string>
+    <string name="shortcut_trash">Trash</string>
+    <string name="settings_danger_zone">Danger zone</string>
+    <string name="typing_use_email">Use email</string>
 </resources>

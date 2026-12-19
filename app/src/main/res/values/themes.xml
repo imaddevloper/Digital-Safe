@@ -3,10 +3,11 @@
     <style name="Theme.VaultX" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="android:windowBackground">@color/splash_background</item>
     </style>
+    <!-- One continuous startup: OS splash (brand background + badge, no white icon disc) hands off to the
+         in-app splash, which draws the same badge at the same screen position. -->
     <style name="Theme.VaultX.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_vaultx_mark</item>
-        <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
         <item name="postSplashScreenTheme">@style/Theme.VaultX</item>
     </style>
 </resources>
