@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Intentionally NO permissions: core vault is offline (spec 49.1). -->
     <application
         android:name=".app.VaultXApplication"
@@ -33,7 +34,8 @@
             android:name=".autofill.DigitalSafeAutofillService"
             android:exported="true"
             android:label="@string/app_name"
-            android:permission="android.permission.BIND_AUTOFILL_SERVICE">
+            android:permission="android.permission.BIND_AUTOFILL_SERVICE"
+            tools:targetApi="o">
             <intent-filter>
                 <action android:name="android.service.autofill.AutofillService" />
             </intent-filter>
@@ -46,6 +48,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:theme="@style/Theme.VaultX"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize"
+            tools:targetApi="o" />
     </application>
 </manifest>

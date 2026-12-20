@@ -1,6 +1,7 @@
 package com.vaultx.app.core.design
 
 import android.animation.ValueAnimator
+import android.os.Build
 import android.provider.Settings
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
@@ -74,7 +75,8 @@ fun rememberReducedMotion(): Boolean {
     return remember(context) {
         runCatching {
             val scale = Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
-            scale == 0f || !ValueAnimator.areAnimatorsEnabled()
+            scale == 0f ||
+                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !ValueAnimator.areAnimatorsEnabled())
         }.getOrDefault(false)
     }
 }
