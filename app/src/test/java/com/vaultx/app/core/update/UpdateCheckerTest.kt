@@ -105,7 +105,13 @@ class UpdateCheckerTest {
     fun parseLatestReleaseJson_equalOrLowerReturnsUpToDate() {
         assertEquals(
             UpdateCheckResult.UpToDate,
-            GitHubUpdateParser.parseLatestReleaseJson(releaseJson(tag = "v1.1.1"), "1.1.1"),
+            GitHubUpdateParser.parseLatestReleaseJson(
+                releaseJson(
+                    tag = "v1.1.1",
+                    htmlUrl = "https://github.com/imaddevloper/Digital-Safe/releases/tag/v1.1.1",
+                ),
+                "1.1.1",
+            ),
         )
         assertEquals(
             UpdateCheckResult.UpToDate,
