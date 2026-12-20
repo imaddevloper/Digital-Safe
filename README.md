@@ -148,7 +148,7 @@ Digital Safe is actively being developed. Core application flows and the main in
 
 The following capabilities are deferred and should not be considered available features yet:
 
-- Android Autofill integration.
+- Android Autofill **saving** of new credentials (fill-only Autofill source is implemented; not yet Gradle/device-verified).
 - Built-in TOTP authenticator.
 
 Before considering a release production-ready, the project should pass its automated checks and be verified on physical devices across supported Android versions, languages, themes, and accessibility settings.

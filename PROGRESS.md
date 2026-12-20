@@ -19,7 +19,7 @@ Legend: [x] source & unit tests written; awaiting Gradle setup & build verificat
 ## Gradle phase - status 2026-12-17
 Wrapper files, dependencies, androidTest runner, release signing (external), and ProGuard rules are now in place.
 Not yet run: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease` (needs Android SDK + network).
-45 JVM-only unit tests were compiled and run successfully outside Gradle.
+Historical note (pre-expansion): 45 JVM-only unit tests were previously run outside Gradle. Current source contains 78 `@Test` annotations (75 unit + 3 androidTest) — NOT yet executed via Gradle.
 
 ## Original Gradle phase checklist (historical)
 1. Generate missing Gradle Wrapper files (`gradlew`, `gradlew.bat`, `gradle-wrapper.jar`) for Gradle 8.9 (preserving `gradle/wrapper/gradle-wrapper.properties`).
@@ -31,6 +31,11 @@ Not yet run: `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 3. Update `app/proguard-rules.pro` if needed after running `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleRelease`.
 4. Run unit tests & fix any compile/API signature issues (e.g. `argon2kt` signature).
 
-## Intentional Post-V1 Deferrals (Spec 2.2, 39, 40, ADR 0005)
-- Android Autofill Service (`AutofillService`)
+## Current Feature Expansion Status (Source Implemented — NOT YET GRADLE/DEVICE VERIFIED)
+- **Android Autofill (Fill only, API 26+):** Implemented in source (`DigitalSafeAutofillService`, `AutofillAuthActivity`, `AutofillDomainMatcher`, `AutofillFieldClassifier`, `AutofillFormParser`, `AutofillResponseBuilder`). Credential **saving** (`onSaveRequest` / `SaveInfo`) is explicitly **unsupported** (Outcome B; no fake success callback). Requires Gradle build and real-device/API testing.
+- **Backup & Restore Hardening:** `VLTX` v1/v2 preserved, `BackupCodec.isValidHeader`, `VaultPayloadCodec.validateForRestore`, collision-safe SAF writes, removal of hardcoded `"SafetyTemp"` fallback, explicit Replace confirmation dialog. Requires Gradle build and full fault-injection/device testing.
+- **Password Security Audit:** Returns immutable password-free `AuditEntryRef` DTOs (no `LoginEntry` references in `AuditReport`), adds `short` and informational `unassociated` checks, timestamp guards, and `AuditSeverity`.
+
+## Intentional Post-V1 Deferrals
+- Autofill credential saving (`SaveInfo` / `onSaveRequest`)
 - TOTP Authenticator

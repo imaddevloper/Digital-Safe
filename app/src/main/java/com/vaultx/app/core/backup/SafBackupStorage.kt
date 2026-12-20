@@ -79,6 +79,20 @@ object SafBackupStorage {
     private const val INDEX_FILE = "Backup_Index.vxi"
     private const val README_FILE = "README.txt"
 
+    fun hasValidMagicAndSize(bytes: ByteArray): Boolean = BackupCodec.isValidHeader(bytes)
+
+    private fun uniqueFileName(resolver: ContentResolver, parentUri: Uri, desired: String): String {
+        if (findChildByName(resolver, parentUri, desired) == null) return desired
+        val dot = desired.lastIndexOf('.')
+        val stem = if (dot > 0) desired.substring(0, dot) else desired
+        val ext = if (dot > 0) desired.substring(dot) else ""
+        for (i in 2..99) {
+            val candidate = "${stem}_$i$ext"
+            if (findChildByName(resolver, parentUri, candidate) == null) return candidate
+        }
+        return "${stem}_${System.currentTimeMillis()}$ext"
+    }
+
     fun backupFileName(nowMillis: Long = System.currentTimeMillis()): String =
         "VaultX_Backup_" + SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.US).format(Date(nowMillis)) + ".vxb"
 
@@ -126,10 +140,15 @@ object SafBackupStorage {
         val layout = resolveTargetDirectories(resolver, treeUri, rootDocUri)
         val targetDirUri = if (isAutomatic) layout.automaticDirUri else layout.manualDirUri
 
-        val existing = findChildByName(resolver, targetDirUri, fileName)
-        val targetUri = existing?.uri ?: createFile(resolver, targetDirUri, MIME_BIN, fileName)
+        // Validate structural integrity before writing anything to the provider.
+        if (!hasValidMagicAndSize(bytes)) return SafWriteOutcome.WriteOrVerifyFailed
+
+        // Never overwrite an existing backup in place; choose a unique collision-safe name.
+        val resolvedName = uniqueFileName(resolver, targetDirUri, fileName)
+        val targetUri = createFile(resolver, targetDirUri, MIME_BIN, resolvedName)
             ?: return SafWriteOutcome.WriteOrVerifyFailed
 
+        var revoked = false
         val verified = try {
             resolver.openOutputStream(targetUri, "wt")?.use { out ->
                 out.write(bytes)
@@ -137,31 +156,34 @@ object SafBackupStorage {
             } ?: throw IOException("cannot open output stream")
             val readBack = readBounded(resolver, targetUri)
             readBack != null && readBack.contentEquals(bytes)
+        } catch (_: SecurityException) {
+            revoked = true
+            false
         } catch (_: Exception) {
             false
         }
 
         if (!verified) {
             runCatching { DocumentsContract.deleteDocument(resolver, targetUri) }
-            return SafWriteOutcome.WriteOrVerifyFailed
+            return if (revoked) SafWriteOutcome.PermissionRevoked else SafWriteOutcome.WriteOrVerifyFailed
         }
 
         // Write non-secret README.txt and Backup_Index.vxi (best effort, never fail verified backup)
         runCatching { ensureReadme(resolver, layout.vaultXDirUri) }
-        runCatching { updateIndex(resolver, layout.backupsDirUri, fileName, bytes.size.toLong(), isAutomatic, nowMillis) }
+        runCatching { updateIndex(resolver, layout.backupsDirUri, resolvedName, bytes.size.toLong(), isAutomatic, nowMillis) }
 
         // Only prune automatic backups AFTER the new backup was written and verified
         if (isAutomatic) {
             runCatching {
                 val autoFiles = listVxbFiles(resolver, treeUri, layout.automaticDirUri)
-                val deletions = RetentionPlanner.selectAutomaticToDelete(autoFiles, retentionCount, fileName)
+                val deletions = RetentionPlanner.selectAutomaticToDelete(autoFiles, retentionCount, resolvedName)
                 deletions.forEach { entry ->
                     DocumentsContract.deleteDocument(resolver, Uri.parse(entry.uriString))
                 }
             }
         }
 
-        return SafWriteOutcome.Success(fileName, bytes.size.toLong(), layout.usedFallback)
+        return SafWriteOutcome.Success(resolvedName, bytes.size.toLong(), layout.usedFallback)
     }
 
     fun readBounded(resolver: ContentResolver, uri: Uri): ByteArray? {

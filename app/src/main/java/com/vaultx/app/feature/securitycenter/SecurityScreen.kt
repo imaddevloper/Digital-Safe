@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import com.vaultx.app.R
 import com.vaultx.app.core.design.*
 import com.vaultx.app.domain.model.LoginEntry
+import com.vaultx.app.domain.usecase.AuditEntryRef
 import com.vaultx.app.domain.usecase.SecurityAudit
 
 /** Runs strictly locally in memory. Never claims the vault or device is "fully secure". */
@@ -104,6 +105,13 @@ fun SecurityScreen(entries: List<LoginEntry>, onOpen: (String) -> Unit) {
             onOpen = onOpen,
         )
         AuditFindingSection(
+            titleRes = R.string.audit_short,
+            descRes = R.string.audit_short_desc,
+            items = report.short,
+            accentColor = MaterialTheme.vaultx.warning,
+            onOpen = onOpen,
+        )
+        AuditFindingSection(
             titleRes = R.string.audit_reused,
             descRes = R.string.audit_reused_desc,
             items = reusedDistinct,
@@ -132,6 +140,14 @@ fun SecurityScreen(entries: List<LoginEntry>, onOpen: (String) -> Unit) {
             onOpen = onOpen,
             defaultExpanded = false,
         )
+        AuditFindingSection(
+            titleRes = R.string.audit_unassociated,
+            descRes = R.string.audit_unassociated_desc,
+            items = report.unassociated,
+            accentColor = MaterialTheme.colorScheme.primary,
+            onOpen = onOpen,
+            defaultExpanded = false,
+        )
     }
 }
 
@@ -139,7 +155,7 @@ fun SecurityScreen(entries: List<LoginEntry>, onOpen: (String) -> Unit) {
 private fun AuditFindingSection(
     titleRes: Int,
     descRes: Int,
-    items: List<LoginEntry>,
+    items: List<AuditEntryRef>,
     accentColor: Color,
     onOpen: (String) -> Unit,
     defaultExpanded: Boolean = true,
@@ -199,7 +215,7 @@ private fun AuditFindingSection(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            val sub = entry.username.ifEmpty { entry.email }
+                            val sub = entry.accountLabel
                             if (sub.isNotEmpty()) {
                                 Text(
                                     sub,

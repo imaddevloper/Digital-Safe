@@ -368,4 +368,20 @@
     <string name="home_backup_action">Back up</string>
     <string name="home_stat_weak">Weak</string>
     <string name="home_overview">Overview</string>
+    <string name="audit_short">Short passwords</string>
+    <string name="audit_short_desc">Passwords shorter than 8 characters are below the recommended minimum.</string>
+    <string name="audit_unassociated">No website or app link</string>
+    <string name="audit_unassociated_desc">Add a website URL or androidapp:// package link so Autofill can match this account safely.</string>
+    <string name="backup_format_version">Backup container format: v%1$d</string>
+    <string name="backup_replace_confirm_title">Replace current vault?</string>
+    <string name="backup_replace_confirm_body">This will replace your current vault contents with the selected backup. Make sure you have saved a backup of your current data first.</string>
+    <string name="autofill_title">Android Autofill</string>
+    <string name="autofill_status_enabled">Digital Safe is selected as your Autofill service.</string>
+    <string name="autofill_status_disabled">Select Digital Safe in Android settings to fill saved logins in apps and browsers.</string>
+    <string name="autofill_badge_on">On</string>
+    <string name="autofill_badge_off">Off</string>
+    <string name="autofill_unlock_title">Unlock Digital Safe</string>
+    <string name="autofill_unlock_subtitle">Verify your identity to fill matching logins</string>
+    <string name="autofill_error_generic">Unable to provide Autofill suggestions right now.</string>
+    <string name="autofill_save_unsupported">Saving new credentials via Autofill is not supported yet.</string>
 </resources>

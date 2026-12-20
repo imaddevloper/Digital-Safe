@@ -1,8 +1,10 @@
 package com.vaultx.app.feature.settings
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.view.autofill.AutofillManager
 import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -321,6 +323,36 @@ fun SettingsScreen(
                     )
                 },
             )
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val afManager = remember(context) { context.getSystemService(AutofillManager::class.java) }
+                val afEnabled = remember(afManager, settings) {
+                    runCatching { afManager?.hasEnabledAutofillServices() == true }.getOrDefault(false)
+                }
+                VaultHairlineDivider()
+                VaultSettingsItem(
+                    title = stringResource(R.string.autofill_title),
+                    subtitle = stringResource(
+                        if (afEnabled) R.string.autofill_status_enabled
+                        else R.string.autofill_status_disabled,
+                    ),
+                    icon = VaultIcons.Key,
+                    tint = MaterialTheme.colorScheme.primary,
+                    onClick = {
+                        app.skipNextAutoLock = true
+                        val intent = Intent(Settings.ACTION_REQUEST_SET_AUTOFILL_SERVICE).apply {
+                            data = Uri.parse("package:${context.packageName}")
+                        }
+                        runCatching { context.startActivity(intent) }
+                            .onFailure { runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) } }
+                    },
+                    trailing = {
+                        SettingsValueTrailing(
+                            stringResource(if (afEnabled) R.string.autofill_badge_on else R.string.autofill_badge_off),
+                        )
+                    },
+                )
+            }
 
             VaultHairlineDivider()
             VaultSettingsItem(

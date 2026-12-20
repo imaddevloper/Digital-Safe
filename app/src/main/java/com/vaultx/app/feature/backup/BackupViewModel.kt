@@ -53,6 +53,7 @@ sealed interface BackupUi {
         val conflicts: List<MergeConflict>,
         val notesCount: Int,
         val categoriesCount: Int,
+        val formatVersion: Int = BackupCodec.VERSION_1,
     ) : BackupUi
     data class Merged(val added: Int, val skipped: Int) : BackupUi
     data object Replaced : BackupUi
@@ -84,6 +85,7 @@ class BackupViewModel(
     var restoreFileLoaded by mutableStateOf(false)
     var restoreMode by mutableStateOf(RestoreMode.MERGE)
     var createSafetyBackupFirst by mutableStateOf(true)
+    var showReplaceConfirmDialog by mutableStateOf(false)
     val conflictResolutions = mutableStateMapOf<String, ConflictResolution>()
 
     private val _ui = MutableStateFlow<BackupUi>(BackupUi.Idle)
@@ -210,6 +212,7 @@ class BackupViewModel(
             } else {
                 _ui.value = BackupUi.Failed(BackupError.WRITE)
             }
+            bytes.fill(0)
         }
     }
 
@@ -313,6 +316,7 @@ class BackupViewModel(
                         conflicts = plan.conflicts,
                         notesCount = r.payload.notes.size,
                         categoriesCount = r.payload.customCategories.size,
+                        formatVersion = r.formatVersion,
                     )
                 }
                 VaultService.BackupReadResult.WrongPasswordOrDamaged -> _ui.value = BackupUi.Failed(BackupError.WRONG_PASSWORD)
@@ -326,19 +330,40 @@ class BackupViewModel(
         conflictResolutions[incomingId] = resolution
     }
 
+    fun requestApplyRestore(context: Context) {
+        if (_ui.value !is BackupUi.Preview) return
+        if (restoreMode == RestoreMode.REPLACE) {
+            showReplaceConfirmDialog = true
+        } else {
+            applyRestore(context)
+        }
+    }
+
     fun applyRestore(context: Context) {
         val payload = pendingPayload ?: return
         if (_ui.value !is BackupUi.Preview) return
+        showReplaceConfirmDialog = false
         _ui.value = BackupUi.Working
         viewModelScope.launch {
             if (restoreMode == RestoreMode.REPLACE && createSafetyBackupFirst) {
                 val settings = preferences.current()
                 val treeStr = settings.backupTreeUri
-                val safetyPw = restorePassword.toCharArray().takeIf { it.isNotEmpty() } ?: "SafetyTemp".toCharArray()
-                val safetyBytes = service.createBackup(safetyPw)
-                safetyPw.fill('\u0000')
-                if (safetyBytes != null && !treeStr.isNullOrBlank()) {
-                    withContext(Dispatchers.IO) {
+                if (!treeStr.isNullOrBlank()) {
+                    val safetyPw = restorePassword.toCharArray()
+                    if (safetyPw.isEmpty()) {
+                        _ui.value = BackupUi.Failed(BackupError.WRITE)
+                        return@launch
+                    }
+                    val safetyBytes = try {
+                        service.createBackup(safetyPw)
+                    } finally {
+                        safetyPw.fill('\u0000')
+                    }
+                    if (safetyBytes == null) {
+                        _ui.value = BackupUi.Failed(BackupError.WRITE)
+                        return@launch
+                    }
+                    val safetyOutcome = withContext(Dispatchers.IO) {
                         SafBackupStorage.writeVerifiedBackup(
                             context = context,
                             treeUri = Uri.parse(treeStr),
@@ -347,6 +372,14 @@ class BackupViewModel(
                             isAutomatic = false,
                             retentionCount = settings.backupRetentionCount,
                         )
+                    }
+                    safetyBytes.fill(0)
+                    if (safetyOutcome !is SafWriteOutcome.Success) {
+                        _ui.value = BackupUi.Failed(
+                            if (safetyOutcome == SafWriteOutcome.PermissionRevoked) BackupError.PERMISSION_REVOKED
+                            else BackupError.WRITE,
+                        )
+                        return@launch
                     }
                 }
             }
@@ -372,11 +405,14 @@ class BackupViewModel(
     }
 
     fun cancelRestore(keepState: Boolean = false) {
+        restoreBytes?.fill(0)
+        pendingSafetyBytes?.fill(0)
         restoreBytes = null
         pendingPayload = null
         pendingSafetyBytes = null
         restoreFileLoaded = false
         restorePassword = ""
+        showReplaceConfirmDialog = false
         conflictResolutions.clear()
         if (!keepState) _ui.value = BackupUi.Idle
     }

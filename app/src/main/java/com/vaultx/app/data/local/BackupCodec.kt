@@ -70,6 +70,14 @@ class BackupCodec(val kdf: PasswordKdf) {
         }
     }
 
+    /** Validates container magic, version, KDF bounds, and exact length without decrypting. */
+    fun isValidContainer(bytes: ByteArray): Boolean = try {
+        parseHeader(bytes)
+        true
+    } catch (_: VaultFormatException) {
+        false
+    }
+
     fun parseHeader(bytes: ByteArray): Header {
         fun corrupt(): Nothing = throw VaultFormatException(VaultFormatException.Kind.CORRUPT)
         fun unsupported(): Nothing = throw VaultFormatException(VaultFormatException.Kind.UNSUPPORTED)
@@ -129,10 +137,12 @@ class BackupCodec(val kdf: PasswordKdf) {
         val h = parseHeader(bytes)
         if (h.version == VERSION_1) {
             val key = deriveKey(password, h.salt, h.params)
+            var plain: ByteArray? = null
             try {
-                val plain = AesGcm.decrypt(key, bytes.copyOfRange(h.ciphertextOffset, bytes.size), h.aad)
+                plain = AesGcm.decrypt(key, bytes.copyOfRange(h.ciphertextOffset, bytes.size), h.aad)
                 return VaultPayloadCodec.decode(plain)
             } finally {
+                plain?.fill(0)
                 key.fill(0)
             }
         }
@@ -153,10 +163,12 @@ class BackupCodec(val kdf: PasswordKdf) {
         } finally {
             privBytes.fill(0)
         }
+        var plain: ByteArray? = null
         try {
-            val plain = AesGcm.decrypt(aesKey, bytes.copyOfRange(h.ciphertextOffset, bytes.size), h.aad)
+            plain = AesGcm.decrypt(aesKey, bytes.copyOfRange(h.ciphertextOffset, bytes.size), h.aad)
             return VaultPayloadCodec.decode(plain)
         } finally {
+            plain?.fill(0)
             aesKey.fill(0)
         }
     }
@@ -202,5 +214,41 @@ class BackupCodec(val kdf: PasswordKdf) {
         const val HEADER_LEN = V1_HEADER_LEN
         const val MAX_FILE_BYTES = 32 * 1024 * 1024
         private val MAGIC = "VLTX".toByteArray(Charsets.US_ASCII)
+
+        /** Pure structural validation (magic, version, KDF bounds, exact length) without needing a KDF instance. */
+        fun isValidHeader(bytes: ByteArray): Boolean {
+            if (bytes.size < V1_HEADER_LEN + 4 + AesGcm.NONCE_LEN + AesGcm.TAG_LEN || bytes.size > MAX_FILE_BYTES) return false
+            return try {
+                val input = DataInputStream(ByteArrayInputStream(bytes))
+                val magic = ByteArray(MAGIC.size).also { input.readFully(it) }
+                if (!magic.contentEquals(MAGIC)) return false
+                val ver = input.readUnsignedByte()
+                if (ver != VERSION_1 && ver != VERSION_2) return false
+                if (input.readUnsignedByte() != VaultMetadata.KDF_ARGON2ID) return false
+                if (input.readUnsignedByte() != VaultMetadata.CIPHER_AES256GCM) return false
+                val params = KdfParams(input.readInt(), input.readInt(), input.readUnsignedByte())
+                if (!params.isWithinBounds()) return false
+                input.skipBytes(SALT_LEN)
+                if (ver == VERSION_1) {
+                    val len = input.readInt()
+                    len >= AesGcm.NONCE_LEN + AesGcm.TAG_LEN && len == bytes.size - V1_HEADER_LEN - 4
+                } else {
+                    val pubLen = input.readUnsignedShort()
+                    if (pubLen !in 32..AutoBackupKeyBundle.MAX_PUB_LEN) return false
+                    input.skipBytes(pubLen)
+                    val wrappedLen = input.readUnsignedShort()
+                    if (wrappedLen !in (AesGcm.NONCE_LEN + AesGcm.TAG_LEN + 1)..AutoBackupKeyBundle.MAX_WRAPPED_PRIV_LEN) return false
+                    input.skipBytes(wrappedLen)
+                    val ephLen = input.readUnsignedShort()
+                    if (ephLen !in 32..AutoBackupKeyBundle.MAX_PUB_LEN) return false
+                    input.skipBytes(ephLen)
+                    val headerLen = V1_HEADER_LEN + 2 + pubLen + 2 + wrappedLen + 2 + ephLen
+                    val ctLen = input.readInt()
+                    ctLen >= AesGcm.NONCE_LEN + AesGcm.TAG_LEN && ctLen == bytes.size - headerLen - 4
+                }
+            } catch (_: IOException) {
+                false
+            }
+        }
     }
 }

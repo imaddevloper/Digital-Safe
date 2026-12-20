@@ -316,6 +316,11 @@ fun BackupScreen(vm: BackupViewModel, onBack: () -> Unit) {
             is BackupUi.Preview -> VaultSurfaceCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
                     Text(stringResource(R.string.backup_preview_full, s.totalEntries, s.newEntries, s.notesCount), style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        stringResource(R.string.backup_format_version, s.formatVersion),
+                        style = MaterialTheme.typography.labelSmall.tabular(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     VaultSegmentedControl(
                         items = listOf(RestoreMode.MERGE, RestoreMode.REPLACE),
                         selected = vm.restoreMode,
@@ -372,7 +377,7 @@ fun BackupScreen(vm: BackupViewModel, onBack: () -> Unit) {
                             if (vm.restoreMode == RestoreMode.MERGE) R.string.backup_merge_confirm
                             else R.string.backup_replace_confirm,
                         ),
-                        onClick = { vm.applyRestore(context) },
+                        onClick = { vm.requestApplyRestore(context) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -434,7 +439,7 @@ fun BackupScreen(vm: BackupViewModel, onBack: () -> Unit) {
                             )
                             Text(
                                 "${df.format(Date(item.createdAtMillis))} • ${(item.sizeBytes + 1023) / 1024} KB • " +
-                                    stringResource(if (item.isAutomatic) R.string.backup_type_auto else R.string.backup_type_manual),
+                                    stringResource(if (item.isAutomatic) R.string.backup_type_auto else R.string.backup_type_manual) + " • v${item.formatVersion}",
                                 style = MaterialTheme.typography.labelSmall.tabular(),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -476,6 +481,22 @@ fun BackupScreen(vm: BackupViewModel, onBack: () -> Unit) {
             },
             dismissButton = {
                 TextButton(onClick = { vm.showWeeklySetupDialog = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+    if (vm.showReplaceConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { vm.showReplaceConfirmDialog = false },
+            containerColor = MaterialTheme.vaultx.surfaceElevated,
+            title = { Text(stringResource(R.string.backup_replace_confirm_title)) },
+            text = { Text(stringResource(R.string.backup_replace_confirm_body), style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = {
+                TextButton(onClick = { vm.applyRestore(context) }) {
+                    Text(stringResource(R.string.backup_replace_confirm), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { vm.showReplaceConfirmDialog = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }

@@ -502,6 +502,9 @@ class VaultService(
             withContext(io) {
                 val header = backupCodec.parseHeader(bytes)
                 val payload = backupCodec.decode(bytes, pw)
+                if (VaultPayloadCodec.validateForRestore(payload).isNotEmpty()) {
+                    return@withContext BackupReadResult.Invalid
+                }
                 BackupReadResult.Success(payload, header.version)
             }
         } catch (e: AuthenticationFailedException) {

@@ -15,11 +15,49 @@ import org.json.JSONObject
  * Serializes the decrypted payload. The output exists only in memory and is encrypted before disk.
  * Supports decoding schema v1 (migrated explicitly to v2) and schema v2.
  */
+enum class PayloadValidationIssue {
+    DUPLICATE_ENTRY_ID,
+    DUPLICATE_NOTE_ID,
+    DUPLICATE_CATEGORY_ID,
+    BLANK_ID,
+    NEGATIVE_TIMESTAMP,
+}
+
 object VaultPayloadCodec {
     private const val MAX_ENTRIES = 50_000
     private const val MAX_NOTES = 20_000
     private const val MAX_CATEGORIES = 200
     private const val MAX_TAGS = 20
+
+    /**
+     * Strict preflight validation executed before applying a restored backup to the live vault.
+     * Checks ID uniqueness, non-blank IDs, and non-negative timestamps without mutating data.
+     */
+    fun validateForRestore(payload: VaultPayload): List<PayloadValidationIssue> {
+        val issues = mutableSetOf<PayloadValidationIssue>()
+        val entryIds = HashSet<String>(payload.entries.size)
+        for (e in payload.entries) {
+            if (e.id.isBlank()) issues += PayloadValidationIssue.BLANK_ID
+            else if (!entryIds.add(e.id)) issues += PayloadValidationIssue.DUPLICATE_ENTRY_ID
+            if (e.createdAt < 0L || e.updatedAt < 0L || (e.lastUsedAt != null && e.lastUsedAt < 0L) || (e.deletedAt != null && e.deletedAt < 0L)) {
+                issues += PayloadValidationIssue.NEGATIVE_TIMESTAMP
+            }
+        }
+        val noteIds = HashSet<String>(payload.notes.size)
+        for (n in payload.notes) {
+            if (n.id.isBlank()) issues += PayloadValidationIssue.BLANK_ID
+            else if (!noteIds.add(n.id)) issues += PayloadValidationIssue.DUPLICATE_NOTE_ID
+            if (n.createdAt < 0L || n.updatedAt < 0L || (n.deletedAt != null && n.deletedAt < 0L)) {
+                issues += PayloadValidationIssue.NEGATIVE_TIMESTAMP
+            }
+        }
+        val catIds = HashSet<String>(payload.customCategories.size)
+        for (c in payload.customCategories) {
+            if (c.id.isBlank()) issues += PayloadValidationIssue.BLANK_ID
+            else if (!catIds.add(c.id)) issues += PayloadValidationIssue.DUPLICATE_CATEGORY_ID
+        }
+        return issues.toList()
+    }
 
     fun encode(p: VaultPayload): ByteArray {
         val root = JSONObject().put("schema", VaultPayload.CURRENT_SCHEMA)

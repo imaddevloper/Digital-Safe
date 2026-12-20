@@ -368,4 +368,20 @@
     <string name="home_backup_action">احفظ نسخة</string>
     <string name="home_stat_weak">ضعيفة</string>
     <string name="home_overview">نظرة عامة</string>
+    <string name="audit_short">كلمات مرور قصيرة</string>
+    <string name="audit_short_desc">كلمات المرور الأقصر من 8 أحرف أقل من الحد الأدنى الموصى به.</string>
+    <string name="audit_unassociated">بلا رابط موقع أو تطبيق</string>
+    <string name="audit_unassociated_desc">أضف رابط موقع أو حزمة androidapp:// لتتمكن التعبئة التلقائية من مطابقة هذا الحساب بأمان.</string>
+    <string name="backup_format_version">إصدار تنسيق النسخة: v%1$d</string>
+    <string name="backup_replace_confirm_title">استبدال الخزنة الحالية؟</string>
+    <string name="backup_replace_confirm_body">سيتم استبدال محتويات خزنتك الحالية بالنسخة المحددة. تأكد من حفظ نسخة احتياطية من بياناتك الحالية أولًا.</string>
+    <string name="autofill_title">التعبئة التلقائية في أندرويد</string>
+    <string name="autofill_status_enabled">Digital Safe محدد كخدمة التعبئة التلقائية لديك.</string>
+    <string name="autofill_status_disabled">اختر Digital Safe من إعدادات أندرويد لتعبئة بيانات الدخول المحفوظة في التطبيقات والمتصفحات.</string>
+    <string name="autofill_badge_on">مفعّل</string>
+    <string name="autofill_badge_off">غير مفعّل</string>
+    <string name="autofill_unlock_title">افتح قفل Digital Safe</string>
+    <string name="autofill_unlock_subtitle">تحقق من هويتك لتعبئة الحسابات المطابقة</string>
+    <string name="autofill_error_generic">تعذر توفير اقتراحات التعبئة التلقائية حاليًا.</string>
+    <string name="autofill_save_unsupported">حفظ بيانات الدخول الجديدة عبر التعبئة التلقائية غير مدعوم بعد.</string>
 </resources>
