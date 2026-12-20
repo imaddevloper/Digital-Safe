@@ -130,6 +130,8 @@ class AutofillSaveAndStatusTest {
             username = "alice",
             password = "secret",
             websiteUrl = "https://example.com",
+            createdAt = 0L,
+            updatedAt = 0L,
         )
         val deleted = LoginEntry(
             id = "2",
@@ -137,6 +139,8 @@ class AutofillSaveAndStatusTest {
             username = "bob",
             password = "secret",
             websiteUrl = "https://example.com",
+            createdAt = 0L,
+            updatedAt = 0L,
             deletedAt = 999L,
         )
         val entries = listOf(active, deleted)
