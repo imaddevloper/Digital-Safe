@@ -13,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDirection
@@ -130,6 +131,7 @@ fun SecurityScreen(entries: List<LoginEntry>, onOpen: (String) -> Unit) {
             descRes = R.string.audit_empty_desc,
             items = report.missingPassword,
             accentColor = MaterialTheme.colorScheme.error,
+            icon = VaultIcons.Lock,
             onOpen = onOpen,
         )
         AuditFindingSection(
@@ -137,6 +139,7 @@ fun SecurityScreen(entries: List<LoginEntry>, onOpen: (String) -> Unit) {
             descRes = R.string.audit_missing_details_desc,
             items = report.missingDetails,
             accentColor = MaterialTheme.colorScheme.primary,
+            icon = VaultIcons.Info,
             onOpen = onOpen,
             defaultExpanded = false,
         )
@@ -145,6 +148,7 @@ fun SecurityScreen(entries: List<LoginEntry>, onOpen: (String) -> Unit) {
             descRes = R.string.audit_unassociated_desc,
             items = report.unassociated,
             accentColor = MaterialTheme.colorScheme.primary,
+            icon = VaultIcons.Info,
             onOpen = onOpen,
             defaultExpanded = false,
         )
@@ -158,6 +162,7 @@ private fun AuditFindingSection(
     items: List<AuditEntryRef>,
     accentColor: Color,
     onOpen: (String) -> Unit,
+    icon: ImageVector = VaultIcons.Warning,
     defaultExpanded: Boolean = true,
 ) {
     if (items.isEmpty()) return
@@ -173,7 +178,7 @@ private fun AuditFindingSection(
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             TranslucentIconWell(
-                icon = VaultIcons.Warning,
+                icon = icon,
                 tint = accentColor,
                 size = 38.dp,
                 iconSize = 19.dp,
@@ -194,6 +199,12 @@ private fun AuditFindingSection(
                     modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.xs),
                 )
             }
+            Icon(
+                imageVector = if (expanded) VaultIcons.ArrowUp else VaultIcons.ArrowDown,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
         }
 
         AnimatedVisibility(visible = expanded) {

@@ -105,13 +105,7 @@ class UpdateCheckerTest {
     fun parseLatestReleaseJson_equalOrLowerReturnsUpToDate() {
         assertEquals(
             UpdateCheckResult.UpToDate,
-            GitHubUpdateParser.parseLatestReleaseJson(
-                releaseJson(
-                    tag = "v1.1.1",
-                    htmlUrl = "https://github.com/imaddevloper/Digital-Safe/releases/tag/v1.1.1",
-                ),
-                "1.1.1",
-            ),
+            GitHubUpdateParser.parseLatestReleaseJson(releaseJson(tag = "v1.1.1"), "1.1.1"),
         )
         assertEquals(
             UpdateCheckResult.UpToDate,
@@ -359,9 +353,9 @@ class UpdateCheckerTest {
             tagName = "v1.2.0",
             htmlUrl = "https://github.com/imaddevloper/Digital-Safe/releases/tag/v1.2.0",
         )
-        val controller = UpdateCheckerController(
-            checkAction = { UpdateCheckResult.UpdateAvailable(nextVersion) },
-        )
+        val controller = UpdateCheckerController {
+            UpdateCheckResult.UpdateAvailable(nextVersion)
+        }
 
         controller.performCheck()
         assertEquals(UpdateUiState.Available(nextVersion), controller.state.value)
@@ -387,13 +381,11 @@ class UpdateCheckerTest {
     @Test
     fun controller_preventsDuplicateConcurrentChecks() = runTest {
         val callCount = AtomicInteger(0)
-        val controller = UpdateCheckerController(
-            checkAction = {
-                callCount.incrementAndGet()
-                delay(50)
-                UpdateCheckResult.UpToDate
-            },
-        )
+        val controller = UpdateCheckerController {
+            callCount.incrementAndGet()
+            delay(50)
+            UpdateCheckResult.UpToDate
+        }
         val first = async { controller.performCheck() }
         val second = async { controller.performCheck() }
         first.await()

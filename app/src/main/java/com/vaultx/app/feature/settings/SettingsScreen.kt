@@ -419,6 +419,7 @@ fun SettingsScreen(
         }
 
         // 5. Danger zone
+        Spacer(Modifier.height(Spacing.xs))
         VaultSettingsGroup(title = stringResource(R.string.settings_danger_zone)) {
             VaultSettingsItem(
                 title = stringResource(R.string.wipe_vault),

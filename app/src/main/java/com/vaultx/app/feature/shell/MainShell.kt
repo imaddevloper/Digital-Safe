@@ -39,7 +39,10 @@ import androidx.navigation.navArgument
 import com.vaultx.app.R
 import com.vaultx.app.app.VaultXApplication
 import com.vaultx.app.app.appViewModel
+import androidx.compose.ui.Alignment
 import com.vaultx.app.core.design.LocalReducedMotion
+import com.vaultx.app.core.design.adaptiveContentWidth
+import com.vaultx.app.core.design.rememberAdaptiveLayoutSpec
 import com.vaultx.app.core.design.VaultHairlineDivider
 import com.vaultx.app.core.design.VaultIcons
 import com.vaultx.app.core.design.VaultMotion
@@ -115,7 +118,8 @@ fun MainShell(onVaultWiped: () -> Unit = {}) {
 
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
-    val expanded = LocalConfiguration.current.screenWidthDp >= 600
+    val adaptive = rememberAdaptiveLayoutSpec()
+    val expanded = adaptive.useNavigationRail
     val route = backStack?.destination?.route
     val showBars = TopLevel.entries.any { it.route == route }
     val reduced = LocalReducedMotion.current
@@ -227,6 +231,7 @@ fun MainShell(onVaultWiped: () -> Unit = {}) {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 val availableUpdate = updateState as? UpdateUiState.Available
                 val canShowUpdateBanner = route != null && route !in UPDATE_BANNER_EXCLUDED_ROUTES
@@ -247,10 +252,18 @@ fun MainShell(onVaultWiped: () -> Unit = {}) {
                         onDismiss = { app.updateCheckerController.dismissCurrent() },
                     )
                 }
-                NavHost(
-                    navController = nav,
-                    startDestination = TopLevel.Home.route,
-                    modifier = Modifier.weight(1f),
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    NavHost(
+                        navController = nav,
+                        startDestination = TopLevel.Home.route,
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .adaptiveContentWidth(adaptive.contentMaxWidth),
                 enterTransition = {
                     val isTab = TopLevel.entries.any { it.route == targetState.destination.route } &&
                         TopLevel.entries.any { it.route == initialState.destination.route }
@@ -359,6 +372,7 @@ fun MainShell(onVaultWiped: () -> Unit = {}) {
                         onDone = { nav.popBackStack() },
                         onBack = { nav.popBackStack() },
                     )
+                }
                 }
             }
             }

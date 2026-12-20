@@ -46,16 +46,7 @@ object AutofillFormParser {
         )
     }
 
-    /**
-     * Extracts submitted login values from every chronological save context. This supports
-     * sites that collect the identifier and password on separate screens.
-     */
-    fun extractCredential(structures: List<AssistStructure>): ExtractedCredential {
-        if (structures.isEmpty()) return ExtractedCredential("", "", "", null, null)
-        return AutofillSaveHelper.mergeContexts(structures.map(::extractCredential))
-    }
-
-    /** Extracts submitted login field values from one [AssistStructure]. */
+    /** Extracts submitted login field values from an [AssistStructure] during `onSaveRequest`. */
     fun extractCredential(structure: AssistStructure): ExtractedCredential {
         var username = ""
         var email = ""

@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "name": "Digital Safe Design Tokens",
+    "version": "1.1.1",
+    "source": "app/src/main/java/com/vaultx/app/core/design/"
+  },
+  "color": {
+    "light": {
+      "background": "#F3F8F9",
+      "surface": "#FFFFFF",
+      "surfaceContainer": "#EAF1F3",
+      "surfaceHighest": "#DDE8EC",
+      "primary": "#00756A",
+      "primaryPressed": "#005A52",
+      "primaryContainer": "#D3F4EF",
+      "onPrimaryContainer": "#003D36",
+      "secondary": "#1F4A73",
+      "secondaryContainer": "#DFEAF6",
+      "onSecondaryContainer": "#14304C",
+      "tertiary": "#3A5A8C",
+      "onBackground": "#0B1F2A",
+      "onSurface": "#10242F",
+      "onSurfaceSecondary": "#4A6068",
+      "outline": "#8296A0",
+      "outlineVariant": "#D5E2E7",
+      "success": "#176A43",
+      "successContainer": "#DAF3E6",
+      "warning": "#8A5A0A",
+      "warningContainer": "#FAEDD6",
+      "error": "#B32635",
+      "errorContainer": "#FBE4E6",
+      "favorite": "#A13556",
+      "favoriteContainer": "#FAE6EC"
+    },
+    "dark": {
+      "background": "#08121F",
+      "surface": "#0F1C2E",
+      "surfaceContainer": "#152740",
+      "surfaceElevated": "#1B3250",
+      "surfaceHighest": "#23405F",
+      "primary": "#2FD6C6",
+      "primaryPressed": "#24B9AB",
+      "primaryContainer": "#0E4B47",
+      "onPrimaryContainer": "#C5F6F0",
+      "secondary": "#8DB6EA",
+      "secondaryContainer": "#1E3A5C",
+      "onSecondaryContainer": "#DCE9FA",
+      "tertiary": "#9DB6DF",
+      "onBackground": "#EAF3F6",
+      "onSurface": "#E3EEF2",
+      "onSurfaceSecondary": "#AFC3CC",
+      "outline": "#5B7690",
+      "outlineVariant": "#2B4560",
+      "success": "#5FD39B",
+      "successContainer": "#12382B",
+      "warning": "#F2C477",
+      "warningContainer": "#3A2B14",
+      "error": "#FF8A93",
+      "errorContainer": "#3C1A20",
+      "favorite": "#E58AA4",
+      "favoriteContainer": "#3B1F2B"
+    }
+  },
+  "spacingDp": {
+    "xxs": 2,
+    "xs": 4,
+    "s": 8,
+    "m": 12,
+    "l": 16,
+    "xl": 20,
+    "xxl": 24,
+    "xxxl": 32
+  },
+  "radiusDp": {
+    "xs": 8,
+    "s": 12,
+    "m": 16,
+    "l": 20,
+    "xl": 24,
+    "full": "50%"
+  },
+  "adaptiveBreakpointsDp": {
+    "compactMax": 599,
+    "mediumMin": 600,
+    "expandedMin": 840,
+    "contentMaxCompact": 580,
+    "contentMaxMedium": 640,
+    "contentMaxExpanded": 720
+  },
+  "typography": {
+    "latinFont": "Inter (bundled in app/src/main/res/font/)",
+    "arabicFontPlanned": "IBM Plex Sans Arabic (see docs/FONTS.md)",
+    "monoFont": "Platform Monospace (passwords and technical fields)"
+  }
+}

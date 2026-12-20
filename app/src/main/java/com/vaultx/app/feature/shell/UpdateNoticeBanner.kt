@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.vaultx.app.R
 import com.vaultx.app.core.design.Radii
+import com.vaultx.app.core.design.adaptiveContentWidth
 import com.vaultx.app.core.design.Spacing
 import com.vaultx.app.core.design.VaultSurfaceCard
 import com.vaultx.app.core.update.ReleaseInfo
@@ -31,7 +32,7 @@ internal fun UpdateNoticeBanner(
 ) {
     VaultSurfaceCard(
         modifier = modifier
-            .fillMaxWidth()
+            .adaptiveContentWidth()
             .padding(horizontal = Spacing.l, vertical = Spacing.s),
         containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
         borderColor = MaterialTheme.colorScheme.outlineVariant,

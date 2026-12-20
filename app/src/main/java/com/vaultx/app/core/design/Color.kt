@@ -33,13 +33,13 @@ object VaultPalette {
     val LightOnSurfaceSecondary = Color(0xFF4A6068)
     val LightOutline = Color(0xFF8296A0)
     val LightOutlineVariant = Color(0xFFD5E2E7)
-    val LightSuccess = Color(0xFF1E7A4F)
+    val LightSuccess = Color(0xFF176A43)
     val LightSuccessContainer = Color(0xFFDAF3E6)
     val LightWarning = Color(0xFF8A5A0A)
     val LightWarningContainer = Color(0xFFFAEDD6)
     val LightError = Color(0xFFB32635)
     val LightErrorContainer = Color(0xFFFBE4E6)
-    val LightFavorite = Color(0xFFB54768)
+    val LightFavorite = Color(0xFFA13556)
     val LightFavoriteContainer = Color(0xFFFAE6EC)
 
     // Dark

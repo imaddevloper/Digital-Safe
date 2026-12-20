@@ -14,8 +14,8 @@ android {
         applicationId = "com.vaultx.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.1"
+        versionCode = 3
+        versionName = "1.2.0"
         // Only ship the languages we actually support.
         resourceConfigurations += listOf("en", "ar")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

@@ -28,9 +28,10 @@ import java.util.concurrent.atomic.AtomicBoolean
  * - Never stores master password, DEK, or decrypted credentials in service fields or caches.
  * - Never uses AccessibilityService or clipboard fallbacks.
  * - When locked, returns ONLY an authentication prompt without exposing account names, counts, or secrets.
- * - Completes framework callbacks at most once and keeps queued work alive during orderly teardown.
- * - Credential saving is offered only through Android's explicit SaveInfo confirmation flow;
- *   values are persisted only while the vault is unlocked.
+ * - Guarantees [FillCallback] is completed at most once on every path (success, cancel, disconnect,
+ *   executor rejection, or exception).
+ * - Credential saving (`onSaveRequest`) is intentionally deferred: `SaveInfo` is never attached so
+ *   no misleading save prompt is shown.
  */
 @RequiresApi(Build.VERSION_CODES.O)
 class DigitalSafeAutofillService : AutofillService() {
@@ -59,8 +60,7 @@ class DigitalSafeAutofillService : AutofillService() {
 
     private fun shutdownWorker() {
         synchronized(workerLock) {
-            // Drain already accepted requests so their framework callbacks are not silently lost.
-            worker?.shutdown()
+            worker?.shutdownNow()
             worker = null
         }
     }
@@ -167,8 +167,8 @@ class DigitalSafeAutofillService : AutofillService() {
             if (completed.compareAndSet(false, true)) callback.onFailure(message)
         }
 
-        val structures = request.fillContexts.mapNotNull { it.structure }
-        if (structures.isEmpty()) {
+        val structure = request.fillContexts.lastOrNull()?.structure
+        if (structure == null) {
             finishFailure(getString(R.string.autofill_save_invalid))
             return
         }
@@ -191,8 +191,7 @@ class DigitalSafeAutofillService : AutofillService() {
                         finishFailure(getString(R.string.autofill_save_requires_unlock))
                         return@execute
                     }
-                    // SaveRequest may contain multiple FillContexts for multi-step login forms.
-                    val credential = AutofillFormParser.extractCredential(structures)
+                    val credential = AutofillFormParser.extractCredential(structure)
                     if (!AutofillSaveHelper.isValidForSave(credential, appContext.packageName)) {
                         finishFailure(getString(R.string.autofill_save_invalid))
                         return@execute

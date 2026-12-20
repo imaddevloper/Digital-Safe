@@ -80,19 +80,21 @@ object AutofillDomainMatcher {
         packageName: String?,
     ): Boolean {
         if (entry.deletedAt != null || entry.password.isEmpty()) return false
-        // A web origin is authoritative. Never fall back to the hosting browser's
-        // package name when a domain is present: doing so could expose a browser-linked
-        // credential on an unrelated website.
-        if (!webDomain.isNullOrBlank()) {
-            val normalizedTargetDomain = normalizeHost(webDomain) ?: return false
-            val entryHost = normalizeHost(entry.websiteUrl) ?: return false
-            return hostsMatch(entryHost, normalizedTargetDomain)
+        val normalizedTargetDomain = normalizeHost(webDomain)
+        if (normalizedTargetDomain != null) {
+            val entryHost = normalizeHost(entry.websiteUrl)
+            if (entryHost != null && hostsMatch(entryHost, normalizedTargetDomain)) {
+                return true
+            }
         }
-
-        // Package matching is reserved for native-app forms that provide no web domain.
-        val targetPackage = packageName?.trim()?.takeIf { PACKAGE_REGEX.matches(it) } ?: return false
-        val entryPackage = extractAndroidPackage(entry.websiteUrl) ?: return false
-        return entryPackage == targetPackage
+        val targetPackage = packageName?.trim()?.takeIf { PACKAGE_REGEX.matches(it) }
+        if (targetPackage != null) {
+            val entryPackage = extractAndroidPackage(entry.websiteUrl)
+            if (entryPackage != null && entryPackage == targetPackage) {
+                return true
+            }
+        }
+        return false
     }
 
     /** Finds all active matching entries for [webDomain] and/or [packageName], sorted deterministically. */

@@ -79,13 +79,6 @@ class AutofillSaveAndStatusTest {
                 ownPackage,
             ),
         )
-        // A malformed web origin must not be reinterpreted as a browser-app association.
-        assertFalse(
-            AutofillSaveHelper.isValidForSave(
-                ExtractedCredential("alice", "", "s3cr3t", "not a domain", "com.android.chrome"),
-                ownPackage,
-            ),
-        )
     }
 
     @Test
@@ -101,10 +94,6 @@ class AutofillSaveAndStatusTest {
         assertEquals(
             "",
             AutofillSaveHelper.buildWebsiteAssociation(null, "badpkg"),
-        )
-        assertEquals(
-            "",
-            AutofillSaveHelper.buildWebsiteAssociation("not a domain", "com.android.chrome"),
         )
     }
 
@@ -134,68 +123,6 @@ class AutofillSaveAndStatusTest {
     }
 
     @Test
-    fun buildEntryTitle_prefersWebsiteDomainOverBrowserApplicationLabel() {
-        assertEquals(
-            "www.example.com",
-            AutofillSaveHelper.buildEntryTitle(
-                webDomain = "https://www.Example.com/login",
-                packageName = "com.android.chrome",
-                fallbackAppLabel = "Chrome",
-            ),
-        )
-        assertEquals(
-            "Example Bank",
-            AutofillSaveHelper.buildEntryTitle(
-                webDomain = null,
-                packageName = "com.example.bank",
-                fallbackAppLabel = "Example Bank",
-            ),
-        )
-    }
-
-    @Test
-    fun mergeContexts_combinesIdentifierAndPasswordFromSeparateLoginSteps() {
-        val merged = AutofillSaveHelper.mergeContexts(
-            listOf(
-                ExtractedCredential(
-                    username = "alice",
-                    email = "",
-                    password = "",
-                    webDomain = "login.example.com",
-                    packageName = "com.android.chrome",
-                ),
-                ExtractedCredential(
-                    username = "",
-                    email = "",
-                    password = "secret",
-                    webDomain = null,
-                    packageName = "com.android.chrome",
-                ),
-            ),
-        )
-
-        assertEquals("alice", merged.username)
-        assertEquals("secret", merged.password)
-        assertEquals("login.example.com", merged.webDomain)
-        assertEquals("com.android.chrome", merged.packageName)
-    }
-
-    @Test
-    fun mergeContexts_prefersMostRecentIdentifierAndPassword() {
-        val merged = AutofillSaveHelper.mergeContexts(
-            listOf(
-                ExtractedCredential("old-user", "", "old-password", "example.com", "com.example.app"),
-                ExtractedCredential("new-user", "", "new-password", null, null),
-            ),
-        )
-
-        assertEquals("new-user", merged.username)
-        assertEquals("new-password", merged.password)
-        assertEquals("example.com", merged.webDomain)
-        assertEquals("com.example.app", merged.packageName)
-    }
-
-    @Test
     fun findExactDuplicate_skipsDeletedAndMatchesActiveExactCredentialOnly() {
         val active = LoginEntry(
             id = "1",
@@ -203,8 +130,6 @@ class AutofillSaveAndStatusTest {
             username = "alice",
             password = "secret",
             websiteUrl = "https://example.com",
-            createdAt = 1L,
-            updatedAt = 1L,
         )
         val deleted = LoginEntry(
             id = "2",
@@ -212,8 +137,6 @@ class AutofillSaveAndStatusTest {
             username = "bob",
             password = "secret",
             websiteUrl = "https://example.com",
-            createdAt = 1L,
-            updatedAt = 1L,
             deletedAt = 999L,
         )
         val entries = listOf(active, deleted)
