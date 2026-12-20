@@ -213,13 +213,13 @@
     <string name="wipe_vault_title">مسح الخزنة المحلية؟</string>
     <string name="wipe_vault_body">أدخل كلمة المرور الرئيسية لمسح جميع بيانات الخزنة المحلية من هذا الجهاز نهائيًا. لن تُحذف النسخ الاحتياطية المُصدَّرة في المجلدات الخارجية.</string>
     <string name="about_title">حول التطبيق والخصوصية</string>
-    <string name="about_version">الإصدار v1.0.0</string>
+    <string name="about_version">الإصدار v%1$s</string>
     <string name="about_privacy_title">بيان الخصوصية</string>
     <string name="about_privacy_body">يحترم Digital Safe خصوصيتك. تُخزَّن بيانات خزنتك محليًا على جهازك، ولا تُرسل إلى خوادم خارجية أو تُشارك مع أطراف أخرى. لا يتطلب التطبيق إنشاء حساب، ولا يستخدم الإعلانات أو أدوات التتبع. تبقى بياناتك تحت سيطرتك.</string>
     <string name="about_limits_title">حدود الأمان</string>
     <string name="about_limits_body">صُمّم Digital Safe لتوفير طبقة حماية إضافية لبياناتك، لكن لا يمكن لأي حل أمني ضمان الحماية المطلقة. قد تتعرض بياناتك للخطر إذا كان جهازك مخترقًا أو مصابًا ببرمجيات خبيثة، أو إذا كانت كلمة مرورك الرئيسية ضعيفة. احرص على اختيار كلمة مرور قوية والاحتفاظ بنسخة احتياطية آمنة. إذا فقدت كلمة المرور الرئيسية دون توفر نسخة احتياطية، فقد يتعذر استرجاع بياناتك.</string>
     <string name="about_licenses">عن Digital Safe والمطوّر</string>
-    <string name="about_developer_body">صُمّم Digital Safe لتوفير مساحة آمنة ومنظمة لإدارة كلمات المرور والبيانات الحساسة، مع التركيز على الخصوصية والتخزين المحلي وسهولة الاستخدام.\n\nالمطوّر: zelbouni Imad Eddie\nالإصدار: v1.0.0\n\nصُنع بعناية لتكون خصوصيتك وأمان بياناتك في المقام الأول.</string>
+    <string name="about_developer_body">صُمّم Digital Safe لتوفير مساحة آمنة ومنظمة لإدارة كلمات المرور والبيانات الحساسة، مع التركيز على الخصوصية والتخزين المحلي وسهولة الاستخدام.\n\nالمطوّر: zelbouni Imad Eddie\nالإصدار: v%1$s\n\nصُنع بعناية لتكون خصوصيتك وأمان بياناتك في المقام الأول.</string>
     <string name="lock_now">قفل الآن</string>
     <string name="settings_privacy">تُخزَّن خزنتك على هذا الجهاز فقط، وتعمل الميزات الأساسية بالكامل دون اتصال.</string>
     <string name="error_startup_title">حدث خطأ.</string>
@@ -384,4 +384,15 @@
     <string name="autofill_unlock_subtitle">تحقق من هويتك لتعبئة الحسابات المطابقة</string>
     <string name="autofill_error_generic">تعذر توفير اقتراحات التعبئة التلقائية حاليًا.</string>
     <string name="autofill_save_unsupported">حفظ بيانات الدخول الجديدة عبر التعبئة التلقائية غير مدعوم بعد.</string>
+    <string name="update_available_title">يتوفر تحديث</string>
+    <string name="update_available_body">يتوفر الإصدار %1$s من Digital Safe على GitHub.</string>
+    <string name="update_action_view">عرض التحديث</string>
+    <string name="update_action_later">لاحقاً</string>
+    <string name="autofill_save_requires_unlock">افتح قفل Digital Safe لحفظ بيانات الدخول الجديدة.</string>
+    <string name="autofill_save_failed">تعذر حفظ بيانات الدخول في Digital Safe.</string>
+    <string name="autofill_save_invalid">بيانات الدخول غير مكتملة لحفظ هذا الحساب.</string>
+    <string name="link_android_app">ربط تطبيق</string>
+    <string name="pick_app_title">ربط تطبيق أندرويد</string>
+    <string name="pick_app_search">ابحث باسم التطبيق أو الحزمة</string>
+    <string name="pick_app_empty">لا توجد تطبيقات مطابقة.</string>
 </resources>

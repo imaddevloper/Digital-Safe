@@ -57,6 +57,19 @@ class AutofillMatcherAndClassifierTest {
     }
 
     @Test
+    fun webDomainTakesPrecedenceOverBrowserPackageAssociation() {
+        val browserLinked = entry("browser", "androidapp://com.android.chrome")
+        val websiteLinked = entry("website", "https://example.com")
+
+        // A browser package must never override a different or unrelated website origin.
+        assertFalse(AutofillDomainMatcher.matches(browserLinked, "example.com", "com.android.chrome"))
+        assertTrue(AutofillDomainMatcher.matches(websiteLinked, "example.com", "com.android.chrome"))
+        assertFalse(AutofillDomainMatcher.matches(websiteLinked, "evil.example", "com.android.chrome"))
+        // Invalid but non-empty web origins fail closed instead of falling back to the app package.
+        assertFalse(AutofillDomainMatcher.matches(browserLinked, "not a valid domain", "com.android.chrome"))
+    }
+
+    @Test
     fun multipleAccounts_deterministicOrdering_andSafeMasking() {
         val matches = AutofillDomainMatcher.findMatches(
             listOf(

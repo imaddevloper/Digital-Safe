@@ -52,6 +52,7 @@ fun EntryEditorScreen(vm: VaultViewModel, entryId: String?, onDone: () -> Unit, 
     var savedSuccess by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
+    var showAppPicker by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     val hasUnsavedChanges = remember(
@@ -267,7 +268,20 @@ fun EntryEditorScreen(vm: VaultViewModel, entryId: String?, onDone: () -> Unit, 
                         QuickFillChip(label = ".com", onClick = { website = TypingShortcuts.withSuffix(website, ".com") })
                         QuickFillChip(label = ".net", onClick = { website = TypingShortcuts.withSuffix(website, ".net") })
                         QuickFillChip(label = ".org", onClick = { website = TypingShortcuts.withSuffix(website, ".org") })
+                        QuickFillChip(label = stringResource(R.string.link_android_app), onClick = { showAppPicker = true })
                     }
+                }
+                if (showAppPicker) {
+                    InstalledAppPickerDialog(
+                        onSelect = { appChoice ->
+                            website = "androidapp://${appChoice.packageName}"
+                            if (title.isBlank()) title = appChoice.label
+                            if (serviceName.isBlank()) serviceName = appChoice.label
+                            showTitleError = false
+                            showAppPicker = false
+                        },
+                        onDismiss = { showAppPicker = false },
+                    )
                 }
                 ValueField(
                     value = tagsInput,

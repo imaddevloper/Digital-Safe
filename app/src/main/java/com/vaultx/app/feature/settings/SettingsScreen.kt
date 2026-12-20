@@ -4,7 +4,10 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.view.autofill.AutofillManager
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.vaultx.app.autofill.AutofillStatusHelper
 import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -325,9 +328,18 @@ fun SettingsScreen(
             )
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val afManager = remember(context) { context.getSystemService(AutofillManager::class.java) }
-                val afEnabled = remember(afManager, settings) {
-                    runCatching { afManager?.hasEnabledAutofillServices() == true }.getOrDefault(false)
+                val lifecycleOwner = LocalLifecycleOwner.current
+                var afEnabled by remember(context) {
+                    mutableStateOf(AutofillStatusHelper.isDigitalSafeSelected(context))
+                }
+                DisposableEffect(lifecycleOwner, context) {
+                    val observer = LifecycleEventObserver { _, event ->
+                        if (event == Lifecycle.Event.ON_RESUME) {
+                            afEnabled = AutofillStatusHelper.isDigitalSafeSelected(context)
+                        }
+                    }
+                    lifecycleOwner.lifecycle.addObserver(observer)
+                    onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
                 }
                 VaultHairlineDivider()
                 VaultSettingsItem(
@@ -417,7 +429,7 @@ fun SettingsScreen(
         }
 
         Text(
-            text = stringResource(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+            text = stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
             style = MaterialTheme.typography.labelSmall.tabular(),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

@@ -46,6 +46,67 @@ object AutofillFormParser {
         )
     }
 
+    /**
+     * Extracts submitted login values from every chronological save context. This supports
+     * sites that collect the identifier and password on separate screens.
+     */
+    fun extractCredential(structures: List<AssistStructure>): ExtractedCredential {
+        if (structures.isEmpty()) return ExtractedCredential("", "", "", null, null)
+        return AutofillSaveHelper.mergeContexts(structures.map(::extractCredential))
+    }
+
+    /** Extracts submitted login field values from one [AssistStructure]. */
+    fun extractCredential(structure: AssistStructure): ExtractedCredential {
+        var username = ""
+        var email = ""
+        var password = ""
+        var webDomain: String? = null
+        val packageName = structure.activityComponent?.packageName
+
+        fun walk(node: AssistStructure.ViewNode) {
+            if (webDomain == null && !node.webDomain.isNullOrBlank()) {
+                webDomain = node.webDomain
+            }
+            val afValue = node.autofillValue
+            if (afValue != null && afValue.isText) {
+                val text = afValue.textValue?.toString().orEmpty()
+                if (text.isNotEmpty()) {
+                    val htmlAttrs = extractHtmlAttributes(node)
+                    val signals = FieldSignals(
+                        autofillHints = node.autofillHints?.toList().orEmpty(),
+                        htmlAutocomplete = htmlAttrs.autocomplete,
+                        htmlInputType = htmlAttrs.type,
+                        inputType = node.inputType,
+                        isEditable = node.visibility == View.VISIBLE && node.isEnabled,
+                        isPasswordClassHint = false,
+                        resourceIdEntry = node.idEntry,
+                        hintText = node.hint,
+                    )
+                    when (AutofillFieldClassifier.classify(signals)) {
+                        AutofillFieldKind.PASSWORD -> if (password.isEmpty()) password = text
+                        AutofillFieldKind.EMAIL -> if (email.isEmpty()) email = text
+                        AutofillFieldKind.USERNAME -> if (username.isEmpty()) username = text
+                        AutofillFieldKind.NONE -> Unit
+                    }
+                }
+            }
+            for (i in 0 until node.childCount) {
+                node.getChildAt(i)?.let(::walk)
+            }
+        }
+
+        for (i in 0 until structure.windowNodeCount) {
+            structure.getWindowNodeAt(i).rootViewNode?.let(::walk)
+        }
+        return ExtractedCredential(
+            username = username,
+            email = email,
+            password = password,
+            webDomain = webDomain,
+            packageName = packageName,
+        )
+    }
+
     private fun traverse(
         node: AssistStructure.ViewNode,
         usernameIds: MutableList<AutofillId>,

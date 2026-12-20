@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.service.autofill.Dataset
 import android.service.autofill.FillResponse
+import android.service.autofill.SaveInfo
 import android.view.autofill.AutofillValue
 import android.widget.RemoteViews
 import androidx.annotation.RequiresApi
@@ -64,7 +65,6 @@ object AutofillResponseBuilder {
         form: ParsedLoginForm,
     ): FillResponse? {
         val matches = AutofillDomainMatcher.findMatches(entries, form.webDomain, form.packageName)
-        if (matches.isEmpty()) return null
         val responseBuilder = FillResponse.Builder()
         var added = 0
         for (entry in matches) {
@@ -72,6 +72,18 @@ object AutofillResponseBuilder {
             responseBuilder.addDataset(dataset)
             added++
         }
-        return if (added > 0) responseBuilder.build() else null
+        var hasSaveInfo = false
+        if (form.passwordIds.isNotEmpty() && form.packageName != context.packageName) {
+            val saveBuilder = SaveInfo.Builder(
+                SaveInfo.SAVE_DATA_TYPE_PASSWORD,
+                form.passwordIds.toTypedArray(),
+            )
+            if (form.usernameIds.isNotEmpty()) {
+                saveBuilder.setOptionalIds(form.usernameIds.toTypedArray())
+            }
+            responseBuilder.setSaveInfo(saveBuilder.build())
+            hasSaveInfo = true
+        }
+        return if (added > 0 || hasSaveInfo) responseBuilder.build() else null
     }
 }

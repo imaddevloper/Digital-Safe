@@ -27,7 +27,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        stringResource(R.string.about_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+                        stringResource(R.string.about_version, BuildConfig.VERSION_NAME),
                         style = MaterialTheme.typography.bodyMedium.tabular(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -70,7 +70,7 @@ fun AboutScreen(onBack: () -> Unit) {
             title = { Text(stringResource(R.string.about_licenses)) },
             text = {
                 Text(
-                    stringResource(R.string.about_developer_body),
+                    stringResource(R.string.about_developer_body, BuildConfig.VERSION_NAME),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },

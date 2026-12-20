@@ -14,6 +14,8 @@ import androidx.annotation.RequiresApi
 import com.vaultx.app.R
 import com.vaultx.app.app.VaultXApplication
 import com.vaultx.app.domain.model.VaultState
+import kotlinx.coroutines.runBlocking
+import java.util.UUID
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.RejectedExecutionException
@@ -26,10 +28,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  * - Never stores master password, DEK, or decrypted credentials in service fields or caches.
  * - Never uses AccessibilityService or clipboard fallbacks.
  * - When locked, returns ONLY an authentication prompt without exposing account names, counts, or secrets.
- * - Guarantees [FillCallback] is completed at most once on every path (success, cancel, disconnect,
- *   executor rejection, or exception).
- * - Credential saving (`onSaveRequest`) is intentionally deferred: `SaveInfo` is never attached so
- *   no misleading save prompt is shown.
+ * - Completes framework callbacks at most once and keeps queued work alive during orderly teardown.
+ * - Credential saving is offered only through Android's explicit SaveInfo confirmation flow;
+ *   values are persisted only while the vault is unlocked.
  */
 @RequiresApi(Build.VERSION_CODES.O)
 class DigitalSafeAutofillService : AutofillService() {
@@ -58,7 +59,8 @@ class DigitalSafeAutofillService : AutofillService() {
 
     private fun shutdownWorker() {
         synchronized(workerLock) {
-            worker?.shutdownNow()
+            // Drain already accepted requests so their framework callbacks are not silently lost.
+            worker?.shutdown()
             worker = null
         }
     }
@@ -157,9 +159,74 @@ class DigitalSafeAutofillService : AutofillService() {
     }
 
     override fun onSaveRequest(request: SaveRequest, callback: SaveCallback) {
-        // Outcome B: credential saving is intentionally unsupported; SaveInfo is never attached.
-        // Never report a fake success callback without persisting credentials.
-        callback.onFailure(getString(R.string.autofill_save_unsupported))
+        val completed = AtomicBoolean(false)
+        fun finishSuccess() {
+            if (completed.compareAndSet(false, true)) callback.onSuccess()
+        }
+        fun finishFailure(message: String) {
+            if (completed.compareAndSet(false, true)) callback.onFailure(message)
+        }
+
+        val structures = request.fillContexts.mapNotNull { it.structure }
+        if (structures.isEmpty()) {
+            finishFailure(getString(R.string.autofill_save_invalid))
+            return
+        }
+
+        val executor = synchronized(workerLock) {
+            worker?.takeIf { !it.isShutdown && !it.isTerminated }
+                ?: Executors.newSingleThreadExecutor().also { worker = it }
+        }
+        val appContext = applicationContext
+        try {
+            executor.execute {
+                try {
+                    val app = appContext as? VaultXApplication
+                    if (app == null) {
+                        finishFailure(getString(R.string.autofill_save_failed))
+                        return@execute
+                    }
+                    val unlocked = app.vaultService.state.value as? VaultState.Unlocked
+                    if (unlocked == null) {
+                        finishFailure(getString(R.string.autofill_save_requires_unlock))
+                        return@execute
+                    }
+                    // SaveRequest may contain multiple FillContexts for multi-step login forms.
+                    val credential = AutofillFormParser.extractCredential(structures)
+                    if (!AutofillSaveHelper.isValidForSave(credential, appContext.packageName)) {
+                        finishFailure(getString(R.string.autofill_save_invalid))
+                        return@execute
+                    }
+                    val duplicate = AutofillSaveHelper.findExactDuplicate(unlocked.payload.entries, credential)
+                    if (duplicate != null) {
+                        finishSuccess()
+                        return@execute
+                    }
+                    val appLabel = credential.packageName?.takeIf { it.isNotBlank() }?.let { pkg ->
+                        runCatching {
+                            val pm = appContext.packageManager
+                            pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+                        }.getOrNull()
+                    }
+                    val entry = AutofillSaveHelper.buildLoginEntry(
+                        credential = credential,
+                        id = UUID.randomUUID().toString(),
+                        nowMs = System.currentTimeMillis(),
+                        fallbackAppLabel = appLabel,
+                    )
+                    val saved = runBlocking { app.vaultService.saveEntry(entry) }
+                    if (saved) {
+                        finishSuccess()
+                    } else {
+                        finishFailure(getString(R.string.autofill_save_failed))
+                    }
+                } catch (_: Exception) {
+                    finishFailure(getString(R.string.autofill_save_failed))
+                }
+            }
+        } catch (_: RejectedExecutionException) {
+            finishFailure(getString(R.string.autofill_save_failed))
+        }
     }
 
     private fun buildAuthRequiredResponse(

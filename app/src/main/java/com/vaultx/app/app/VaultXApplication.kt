@@ -12,7 +12,10 @@ import com.vaultx.app.core.security.BiometricKeyManager
 import com.vaultx.app.core.security.SessionAutoLockController
 import com.vaultx.app.core.security.VaultCrypto
 import com.vaultx.app.core.storage.AppPreferencesRepository
+import com.vaultx.app.BuildConfig
 import com.vaultx.app.core.storage.AppSettings
+import com.vaultx.app.core.update.GitHubUpdateClient
+import com.vaultx.app.core.update.UpdateCheckerController
 import com.vaultx.app.data.local.BackupCodec
 import com.vaultx.app.data.local.VaultFiles
 import com.vaultx.app.data.repository.VaultService
@@ -34,6 +37,17 @@ class VaultXApplication : Application() {
     val vaultService: VaultService by lazy { VaultService(vaultFiles, VaultCrypto(kdf), BackupCodec(kdf)) }
     val preferences: AppPreferencesRepository by lazy { AppPreferencesRepository(this) }
     val biometricKeyManager: BiometricKeyManager by lazy { BiometricKeyManager(vaultFiles.directory()) }
+    val updateCheckerController: UpdateCheckerController by lazy {
+        val client = GitHubUpdateClient(currentVersion = BuildConfig.VERSION_NAME)
+        UpdateCheckerController(
+            checkAction = { client.checkForUpdate() },
+            clockMs = SystemClock::elapsedRealtime,
+        )
+    }
+
+    fun checkForUpdatesOnce() {
+        updateCheckerController.checkOnceIfNeeded(appScope)
+    }
 
     val autoLockController: SessionAutoLockController by lazy {
         SessionAutoLockController(

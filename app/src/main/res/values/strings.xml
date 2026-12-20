@@ -213,13 +213,13 @@
     <string name="wipe_vault_title">Erase local vault?</string>
     <string name="wipe_vault_body">Enter your Master Password to permanently erase all local vault data from this device. Exported backups in external folders are not deleted.</string>
     <string name="about_title">About &amp; Privacy</string>
-    <string name="about_version">Version v1.0.0</string>
+    <string name="about_version">Version v%1$s</string>
     <string name="about_privacy_title">Privacy Statement</string>
     <string name="about_privacy_body">Digital Safe respects your privacy. Your vault data is stored locally on your device and is not sent to external servers or shared with third parties. No account is required, and the app uses no advertising or tracking tools. Your data remains under your control.</string>
     <string name="about_limits_title">Security Limitations</string>
     <string name="about_limits_body">Digital Safe is designed to add a layer of protection to your data, but no security solution can guarantee absolute protection. Your data may be at risk if your device is compromised or infected with malware, or if your Master Password is weak. Choose a strong password and keep a secure backup. If you lose your Master Password without a backup, your data may be unrecoverable.</string>
     <string name="about_licenses">About Digital Safe</string>
-    <string name="about_developer_body">Digital Safe is designed to provide a secure and organized space for managing passwords and sensitive information, with a focus on privacy, local storage, and ease of use.\n\nDeveloper: zelbouni Imad Eddie\nVersion: v1.0.0\n\nCreated with care, keeping your privacy and data security a priority.</string>
+    <string name="about_developer_body">Digital Safe is designed to provide a secure and organized space for managing passwords and sensitive information, with a focus on privacy, local storage, and ease of use.\n\nDeveloper: zelbouni Imad Eddie\nVersion: v%1$s\n\nCreated with care, keeping your privacy and data security a priority.</string>
     <string name="lock_now">Lock now</string>
     <string name="settings_privacy">Your vault is stored only on this device. Core operations work completely offline.</string>
     <string name="error_startup_title">Something went wrong.</string>
@@ -384,4 +384,15 @@
     <string name="autofill_unlock_subtitle">Verify your identity to fill matching logins</string>
     <string name="autofill_error_generic">Unable to provide Autofill suggestions right now.</string>
     <string name="autofill_save_unsupported">Saving new credentials via Autofill is not supported yet.</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_available_body">Digital Safe %1$s is available on GitHub.</string>
+    <string name="update_action_view">View Update</string>
+    <string name="update_action_later">Later</string>
+    <string name="autofill_save_requires_unlock">Unlock Digital Safe to save new login credentials.</string>
+    <string name="autofill_save_failed">Could not save login credentials to Digital Safe.</string>
+    <string name="autofill_save_invalid">Missing required login details to save this account.</string>
+    <string name="link_android_app">Link App</string>
+    <string name="pick_app_title">Link Android App</string>
+    <string name="pick_app_search">Search app or package name</string>
+    <string name="pick_app_empty">No matching apps found.</string>
 </resources>

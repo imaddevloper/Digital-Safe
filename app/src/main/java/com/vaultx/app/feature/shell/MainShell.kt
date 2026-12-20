@@ -1,10 +1,15 @@
 package com.vaultx.app.feature.shell
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
@@ -19,6 +24,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -36,6 +44,8 @@ import com.vaultx.app.core.design.VaultHairlineDivider
 import com.vaultx.app.core.design.VaultIcons
 import com.vaultx.app.core.design.VaultMotion
 import com.vaultx.app.core.storage.AppSettings
+import com.vaultx.app.core.update.GitHubUpdateParser
+import com.vaultx.app.core.update.UpdateUiState
 import com.vaultx.app.feature.backup.BackupScreen
 import com.vaultx.app.feature.backup.BackupViewModel
 import com.vaultx.app.feature.categories.CategoriesScreen
@@ -72,6 +82,10 @@ private const val DETAIL = "entry/{id}"
 private const val NOTE_EDITOR = "noteEditor?id={id}"
 private const val NOTE_DETAIL = "note/{id}"
 
+// Authenticated destinations where the update banner should stay hidden to avoid
+// interfering with sensitive security or editing flows.
+private val UPDATE_BANNER_EXCLUDED_ROUTES = setOf("changePassword", EDITOR, NOTE_EDITOR)
+
 /** Bottom bar on compact widths, rail from 600dp. Bars hide on secondary pages. */
 @Composable
 fun MainShell(onVaultWiped: () -> Unit = {}) {
@@ -83,6 +97,21 @@ fun MainShell(onVaultWiped: () -> Unit = {}) {
     val customCategories by vm.customCategories.collectAsStateWithLifecycle()
     val profile by vm.profile.collectAsStateWithLifecycle()
     val settings by app.preferences.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
+    val updateState by app.updateCheckerController.state.collectAsStateWithLifecycle()
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(Unit) {
+        app.checkForUpdatesOnce()
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                app.checkForUpdatesOnce()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
@@ -194,10 +223,34 @@ fun MainShell(onVaultWiped: () -> Unit = {}) {
                 }
             },
         ) { padding ->
-            NavHost(
-                navController = nav,
-                startDestination = TopLevel.Home.route,
-                modifier = Modifier.padding(padding),
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+            ) {
+                val availableUpdate = updateState as? UpdateUiState.Available
+                val canShowUpdateBanner = route != null && route !in UPDATE_BANNER_EXCLUDED_ROUTES
+                if (canShowUpdateBanner && availableUpdate != null) {
+                    UpdateNoticeBanner(
+                        release = availableUpdate.release,
+                        onViewUpdate = {
+                            val url = availableUpdate.release.htmlUrl
+                            if (GitHubUpdateParser.isValidOfficialReleaseUrl(url, expectedTagName = availableUpdate.release.tagName)) {
+                                app.skipNextAutoLock = true
+                                try {
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                } catch (_: ActivityNotFoundException) {
+                                    app.skipNextAutoLock = false
+                                }
+                            }
+                        },
+                        onDismiss = { app.updateCheckerController.dismissCurrent() },
+                    )
+                }
+                NavHost(
+                    navController = nav,
+                    startDestination = TopLevel.Home.route,
+                    modifier = Modifier.weight(1f),
                 enterTransition = {
                     val isTab = TopLevel.entries.any { it.route == targetState.destination.route } &&
                         TopLevel.entries.any { it.route == initialState.destination.route }
@@ -307,6 +360,7 @@ fun MainShell(onVaultWiped: () -> Unit = {}) {
                         onBack = { nav.popBackStack() },
                     )
                 }
+            }
             }
         }
     }
