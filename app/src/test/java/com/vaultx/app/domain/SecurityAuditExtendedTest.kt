@@ -81,7 +81,7 @@ class SecurityAuditExtendedTest {
         val r = SecurityAudit.run(
             listOf(
                 entry("good", "Zq8#vL2!mXp9@w", url = "https://github.com"),
-                entry("app", "Kt4\\$mP8@wR2!qL", url = "androidapp://com.example.app"),
+                entry("app", "Kt4\$mP8@wR2!qL", url = "androidapp://com.example.app"),
                 entry("none", "Vx7%nC3#zB5!jM", url = ""),
             ),
             now,
